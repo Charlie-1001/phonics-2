@@ -9,7 +9,7 @@
 }
  
 body {
-  height: 100vh;
+  height: 100dvh;
   text-align: center;
   background-image: url('../assets/app-images/game-background.jpg');
   background-repeat: no-repeat;
