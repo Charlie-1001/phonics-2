@@ -1,103 +1,168 @@
-* {
-  padding: 0;
+:root {
+  /* Colors */
+  --bg-color: #f0f0f0;
+  --header-bg: #000;
+  --header-text: #fff;
+  --button-bg: #ffd600;
+  --meaning-bg: rgba(0, 0, 0, 0.65);
+  --meaning-text: #ffeb3b;
+  --border-color: #b5b5b5;
+  --shadow-color: rgba(0, 0, 0, 0.3);
+
+  /* Layout */
+  --header-height: 3rem;
+  --container-padding: clamp(0.75rem, 3vw, 4rem);
+  --grid-gap: clamp(4px, 0.6vw, 10px);
+  --border-radius: 0.5rem;
+
+  /* Fonts */
+  --font-base: clamp(10px, 1.5vw, 16px);
+  --font-reading: clamp(1.5rem, 5vw, 3rem);
+  --font-meaning: clamp(0.9rem, 3vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
 html {
-  font-size: clamp(10px, 1.5vw, 16px);
+  font-size: var(--font-base);
 }
 
 body {
   height: 100dvh;
   font-family: Arial, sans-serif;
-  background-color: #f0f0f0;
+  background: var(--bg-color);
   overflow: hidden;
 }
 
+/* ===========================
+   Header
+=========================== */
+
 header {
-  display: flex;
-  height: 50px;
-  width: 100%;
-  background-color: black;
-  color: white;
-  align-items: center;
-  padding: 0 1rem;
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 0 auto 0;
+
+  height: var(--header-height);
+
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  padding: 0 1rem;
+
+  background: var(--header-bg);
+  color: var(--header-text);
+
+  z-index: 100;
 }
 
 header h1 {
   flex: 1;
+  font-size: clamp(1.1rem, 2vw, 2rem);
 }
 
 header select,
 header button {
-  height: 80%;
-  cursor: pointer;
-  padding: 0.5rem;
-  margin-left: 1rem;
-  border-radius: 0.5rem;
-  outline: none;
+  height: 70%;
+  padding: 0 0.8rem;
+  border: none;
+  border-radius: var(--border-radius);
   font-size: 1rem;
+  cursor: pointer;
 }
 
 header select {
-  width: 20%;
+  width: clamp(140px, 18vw, 260px);
 }
 
 header button {
-  background-color: yellow;
+  background: var(--button-bg);
 }
 
+/* ===========================
+   Grid
+=========================== */
+
 #container {
-  height: calc(100vh - 50px);
-  width: 100%;
-  margin-top: 50px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  /* grid-template-rows: repeat(2, 1fr); */
-  gap: 5px;
-  border: 2px solid blue;
-  padding: 4rem 1rem;
+  height: calc(100dvh - var(--header-height));
+  margin-top: var(--header-height);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+
+  gap: var(--grid-gap);
+  padding: 1rem;
+
+  overflow-y: auto;
+  border: 1px solid blue;
 }
+
+/* ===========================
+   Cards
+=========================== */
 
 .img-frame {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border: 1px solid grey;
-  box-shadow: 3px 3px 5px rgb(123, 122, 122);
+  width: clamp(10rem, 15vw, 16rem);
+  aspect-ratio: 1;
+
   overflow: hidden;
+
+  border: 1px solid var(--border-color);
+  box-shadow: 0 3px 8px var(--shadow-color);
 }
 
 .images {
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .meaning {
   position: absolute;
-  bottom: 0;
   left: 0;
+  bottom: 0;
+
   width: 100%;
-  color: yellow;
+
+  padding: 0.25rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-meaning);
+
+  color: var(--meaning-text);
+  background: var(--meaning-bg);
+}
+
+.reading {
+  display: flex;
+
+  /* position: absolute; */
+  top: 50%;
+  left: 50%;
+
+  width: 100%;
+
+  transform: translate(-50%, -50%);
+
   text-align: center;
-  background-color: rgba(0, 0, 0, 0.664);
-  padding: 0 0.5rem;
+
+  font-size: var(--font-reading);
+
+  color: #000;
+  background: transparent;
 }
 
 .hide-items {
   display: none;
-}
-
-.reading {
-  display: block;
-  background-color: #f0f0f0;
-  color: black;
-  font-size: 3rem;
-  top: 50%;
-  transform: translateY(-50%);
-  height: fit-content;
 }

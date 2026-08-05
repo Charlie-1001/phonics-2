@@ -57,6 +57,20 @@ function populateSelect() {
 }
 populateSelect();
 
+function resetScores() {
+  correctScoreValue1 = 0;
+  correctScoreValue2 = 0;
+  incorrectScoreValue1 = 0;
+  incorrectScoreValue2 = 0;
+  bonusScoreValue1 = 0;
+  bonusScoreValue2 = 0;
+  luckyBoxScoreValue1 = 0;
+  luckyBoxScoreValue2 = 0;
+  totalScoreValue1 = 0;
+  totalScoreValue2 = 0;
+  document.querySelectorAll('.score-value').forEach(score => score.textContent = 0);
+}
+
 // update the contents based on the unit selection
 unitSelection.addEventListener("change", (e) => {
   unitIndex = e.target.value;
