@@ -1,236 +1,412 @@
-*, *::before, *::after {
+:root {
+  --dark-blue: rgb(11, 11, 66);
+  --primary-blue: rgb(0, 6, 132);
+
+  --white: #ffffff;
+  --gray: rgb(180, 178, 178);
+  --light-gray: rgb(214, 212, 212);
+
+  --gold: rgb(228, 175, 1);
+  --green: rgb(11, 161, 11);
+  --score-green: green;
+  --lime: greenyellow;
+  --red: red;
+
+  --radius: 0.5rem;
+  --radius-lg: 1rem;
+}
+
+
+/* =========================
+   Global Reset
+========================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
+
+
+html {
+  font-size: clamp(10px, 1.5vw, 16px);
+}
+
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  height: 100vh;
-  background-color: rgb(11, 11, 66);
-  overflow-y: auto;
+  position: relative;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  overflow: hidden;
+
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+  background: var(--dark-blue);
 }
 
-/* The header section */
+
+/* =========================
+   Header
+========================= */
+
 header {
-  height: 50px;
-  width: 100%;
-  background-color: rgba(0, 6, 132, 1);;
   display: flex;
   align-items: center;
-  color: white;
-  border-bottom: 1px solid white;
-  margin-bottom: 10px;
+
+  padding: 0.5rem 1rem;
+
+  color: var(--white);
+  background: var(--primary-blue);
+
+  border-bottom: 1px solid var(--white);
 }
+
 
 .main-title {
   flex: 1;
+
   text-align: left;
-  margin-left: 10px;
 }
+
 
 .select-box {
   width: 40%;
   height: 70%;
-  padding: 5px 0;
-  font-size: 1rem;
-  background-color: rgb(238, 236, 236);
-  cursor: pointer;
-  border-radius: 5px;
-  margin-right: 10px;
-  }
 
-/* The main section */
-.container {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  height: 90vh;
+  font-size: 1rem;
+
+  cursor: pointer;
+
+  background: rgb(238, 236, 236);
+
+  border-radius: var(--radius);
 }
+
+
+/* =========================
+   Main Container
+========================= */
+
+.container {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  gap: 1rem;
+
+  padding: 0.5rem;
+
+  border: 1px solid var(--white);
+}
+
+
+/* =========================
+   Team Panel
+========================= */
 
 .team {
-  width: 49%;
-  height: 100%;
-  background-color: rgb(180, 178, 178);
-  border: 5px solid rgb(228, 175, 1);
-  border-radius: 1rem;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  background: var(--gray);
+
+  border: 3px solid var(--gold);
+  border-radius: var(--radius-lg);
 }
+
+
+/* =========================
+   Summary Section
+========================= */
 
 .summary-panel {
-  height: 40%;
-  background-color: rgba(0, 6, 132, 1);
-  color: white;
-  border-radius: 1rem 1rem 0 0;
-  border-bottom: 1px solid white;
+  flex: 4;
+
+  display: flex;
+  flex-direction: column;
+
+  color: var(--white);
+  background: var(--primary-blue);
+
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 1px solid var(--white);
 }
 
+
 .team-name {
-  display: block;
   width: 100%;
+
   text-align: center;
-  background-color: transparent;
+
+  color: var(--white);
+  background: transparent;
+
   border: none;
   outline: none;
-  color: white;
+
   font-size: 2rem;
   font-weight: bold;
 }
 
+
+/* =========================
+   Score Section
+========================= */
+
 .score-panel {
-  height: 70%;
+  flex: 1;
+
   display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0.5rem auto;
+
+  margin: 0.3rem auto;
 }
+
 
 .score-section {
-  height: 100%;
-  width: 55%;
+  flex: 1;
 }
+
+
+.score-section h3,
+.lucky-box-section h3 {
+  text-align: center;
+  color: var(--white);
+}
+
 
 .score-section h3 {
-  text-align: center;
-  background-color: green;
+  background: var(--score-green);
 }
 
-.score-label{
+
+.score-label {
   width: 50%;
-  margin: 0 auto;
+
   display: flex;
   justify-content: space-between;
+
+  margin: 0 auto;
 }
+
 
 .score-value {
-  color: greenyellow;
+  color: var(--lime);
 }
 
+
 .wrong {
-  color: red
+  color: var(--red);
 }
+
 
 .divider {
   width: 80%;
+
   margin: 0.5rem auto;
 }
+
+
+/* =========================
+   Lucky Box
+========================= */
 
 .lucky-box-section {
-  height: 100%;
-  width: 44%;
-  color: white;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  color: var(--white);
 }
+
 
 .lucky-box-section h3 {
-  background-color: rgb(11, 161, 11);
-  text-align: center;
+  background: var(--green);
 }
 
-.lucky-box { 
-  height: 80%;
-  max-width: 100%;
-  margin: 0.5rem auto;
-  display: block;
-  cursor: pointer;
-}
 
-.img-section {
-  height: 39%;
-  width: 90%;
-  background-color: white;
-  border-radius: 0.5rem;
-  margin: 0.5rem auto;
-  text-align: center;
-  padding: 0.5rem;
-  box-shadow: 2px 2px 3px rgb(92, 91, 91);
-}
+.lucky-box-container {
+  flex: 1;
 
-.vocabulary-img {
-  height: 100%;
-  max-width: 100%;
-}
-
-.input-section {
-  height: 16%;
-  width: 90%;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background-color: rgb(214, 212, 212);
-  border: 1px solid rgb(255, 255, 255);
-  border-radius: 0.5rem;
-  padding: 0 2%;
-}
-
-.letter-box {
-  width: 82%;
-  height: 80%;
-  border: 2px solid blue;
-  border-radius: 0.5rem;
-  background-color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: blue;
-  font-size: 2rem;
+}
+
+
+.lucky-box-container img {
+  width: 40%;
+}
+
+
+/* =========================
+   Vocabulary Image
+========================= */
+
+.img-section {
+  flex: 5;
+  
+    width: 90%;
+    min-height: 30%;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    margin: 0.5rem auto;
+    padding: 0.5rem;
+  
+    background: white;
+    border-radius: var(--radius);
+  
+    overflow: hidden;
+}
+
+
+.vocabulary-img {
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+
+}
+
+
+/* =========================
+   Input Section
+========================= */
+
+.input-section {
+  flex: 1;
+
+  width: 90%;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  margin: 0 auto 0.5rem;
+  padding: 0.5rem;
+
+  background: var(--light-gray);
+
+  border: 1px solid var(--white);
+  border-radius: var(--radius);
+}
+
+
+.letter-box {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+
+  padding: 0.3rem;
+
+  background: var(--white);
+
+  border: 2px solid blue;
+  border-radius: var(--radius);
+
+  /* font styles for the summary text */
+  font-size: 1.5rem;
   font-weight: bold;
 }
 
+
 .scrumbled-letter {
-  font-size: 2rem;
-  background-color: rgb(75, 102, 224);
-  border: 1px solid black;
-  color: yellow;
-  border-radius: 0.3rem;
-  padding: 0.2rem;
-  height: 80%;
-  aspect-ratio: 1 / 1;
+  width: clamp(1.5rem, 5vw, 3rem);
+  aspect-ratio: 2 / 1;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  padding: 0.2rem;
+
+  font-size: 2rem;
+  color: yellow;
+
   cursor: grab;
+
+  background: rgb(75, 102, 224);
+
+  border: 1px solid black;
+  border-radius: 0.3rem;
 }
 
+
 .dragging {
-  pointer-events: none;
   position: absolute;
   z-index: 1000;
+
+  pointer-events: none;
+
   opacity: 0.8;
-  background-color: rgb(233, 110, 233);
-  height: 60px;
+
+  background: rgb(233, 110, 233);
 }
+
+
+/* =========================
+   Button
+========================= */
 
 .check-btn {
   width: 15%;
-  height: 80%;
-  font-size: 1.2rem;
-  background-color: blue;
-  color: white;
-  border-radius: 0.5rem;
+  height: 100%;
+
+  font-size: clamp(0.8rem, 1.5vw, 1.2rem);
+
+  color: var(--white);
+  background: blue;
+
   cursor: pointer;
+
+  border-radius: var(--radius);
 }
 
-@media (max-width: 850px) {
-  html {
-    font-size: 14px;
-  }
-
-  .check-btn {
-    font-size: 0.8rem;
-  }
+/* Play again overlay */
+.play-again-overlay {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
 }
 
-@media (max-width: 600px) {
-  html {
-    font-size: 12px;
-  }
+.pop-up-container {
+  width: 50%;
+  height: 50%;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.733);
+}
 
-  .scrumbled-letter {
-    font-size: 1rem;
-    height: 60%;
-  }
-
-  .check-btn {
-    font-size: 0.6rem;
-  }
+.pop-up-container button {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  padding: 0.5rem 1rem;
+  color: var(--white);
+  background: var(--primary-blue);
+  cursor: pointer;
+  border-radius: var(--radius);
+  box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.733);
 }

@@ -19,6 +19,8 @@ const imageSection2 = document.getElementById("imageSection2");
 const checkBtn1 = document.getElementById("checkBtn1");
 const checkBtn2 = document.getElementById("checkBtn2");
 const unitSelection = document.getElementById("unit-selection");
+const playAgainOverlay = document.querySelector(".play-again-overlay");
+const playAgainBtn = document.getElementById("playAgainBtn");
 const magicSound = new Audio('../assets/sounds/magic-sound.mp3');
 const correctSound = new Audio('../assets/sounds/correct.mp3');
 const incorrectSound = new Audio('../assets/sounds/incorrect.mp3');
@@ -35,7 +37,7 @@ let luckyBoxScoreValue1 = 0;
 let luckyBoxScoreValue2 = 0;
 let totalScoreValue1 = 0;
 let totalScoreValue2 = 0;
-import {data} from "./data.js";
+import {data} from "../data/data.js";
 let unitIndex = "1"; // the initial unit
 const boxList = [
   {value: 5, imageUrl: "../assets/app-images/lucky-box-5.png"}, 
@@ -60,6 +62,7 @@ unitSelection.addEventListener("change", (e) => {
   unitIndex = e.target.value;
   generateQuestion(letterBox1, imageSection1); 
   generateQuestion(letterBox2, imageSection2);
+  resetScores();
 })
 
 // Generate the scrumbled letters and pictures
@@ -208,7 +211,10 @@ function luckyDraw(box) {
       totalScore2.style.color = totalScoreValue2 > 0 ? "greenyellow" : "red";
       box2Clicked = true;
       if (box1Clicked === true && box2Clicked === true) {
-        setTimeout(() => gameSummary(), 2000);
+        setTimeout(() => {
+          gameSummary();
+          setTimeout(() => {playAgainOverlay.style.display = 'flex'}, 2000);
+        }, 2000);
       } else {
         return
       }
@@ -342,3 +348,6 @@ function onDrop(e) {
     }
   }
 }
+
+// reload button function
+playAgainBtn.addEventListener("click", () => location.reload());

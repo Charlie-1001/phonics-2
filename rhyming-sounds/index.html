@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhyming Sounds</title>
+  <link rel="stylesheet" href="styles.css" >
+</head>
+
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Rhyming Sounds</h1>
+    </div>
+
+    <div class="done-btn">
+      <button>Done</button>
+    </div>
+
+    <div class="team-group">
+      <!-- Team 1 -->
+      <div class="teams">
+        <div class="team-panels team1">
+          <div id="awardBox1" class="award-box"></div>
+          <div class="team-name-score">
+            <input id="name1" class="team-names" type="text" value="Team1">
+            <div id="score1" class="score-boxes">0</div>
+          </div>
+          <div id="medalBox1" class="medal-box"></div>
+        </div>
+
+        <div id="cardPanel1" class="card-panels team1"></div>
+      </div>
+
+      <!-- Team 2 -->
+      <div class="teams">
+        <div class="team-panels team2">
+          <div id="awardBox2" class="award-box"></div>
+          <div class="team-name-score">
+            <input id="name2" class="team-names" type="text" value="Team2">
+            <div id="score2" class="score-boxes">0</div>
+          </div>
+          <div id="medalBox2" class="medal-box"></div>
+        </div>
+
+        <div id="cardPanel2" class="card-panels team2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The script -->
+  <script src="script.js" type="module"></script>
+</body>
+</html>

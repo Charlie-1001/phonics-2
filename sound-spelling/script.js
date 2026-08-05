@@ -204,7 +204,7 @@ function summaryVideo() {
   ];
   const randomIndex = Math.floor(Math.random() * imgSources.length);
   const img = document.createElement('img');
-  img.className = 'summary-animation';
+  img.className = 'animation-gif';
   img.src = imgSources[randomIndex];
   summaryAnimation.appendChild(img);
 }
@@ -231,3 +231,11 @@ doneBtn.forEach(btn => {
     determineWinners();
   });
 });
+
+// Resize the game height to fit the screen
+function resizeGameHeight() {
+  document.documentElement.style.height = `${window.innerHeight}px`;
+  document.body.style.height = `${window.innerHeight}px`;
+}
+resizeGameHeight();
+window.addEventListener('resize', resizeGameHeight);

@@ -1,0 +1,246 @@
+:root {
+  /* Page */
+  --page-bg: #FFF9F0;
+
+  /* Header */
+  --header-bg: #5562EA;
+  --header-text: #FFFFFF;
+
+  /* Teams */
+  --team1-bg: #DDF7D8;
+  --team2-bg: #DDEFFF;
+
+  /* Score */
+  --score-bg: #F6B93B;
+
+  /* Cards */
+  --card-front: #FFFFFF;
+  --card-back: #6C6F7D;
+
+  /* Feedback */
+  --correct: #42C96F;
+  --wrong: #F05A5A;
+
+  /* Text */
+  --text-dark: #303030;
+
+  /* fonts */
+  --font-title: "Baloo", cursive;
+  --font-body: "Nunito", sans-serif;
+
+  /* shadows */
+  --drop-shadow: 0 4px 4px rgba(0, 0, 0, 0.93); 
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  width: 100%;
+}
+
+.app {
+  height: 100%;
+  width: 100%;
+  background-color: var(--page-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  height: 3rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--header-bg);
+  color: var(--header-text);
+  font-family: var(--font-body);
+  box-shadow: var(--drop-shadow);
+}
+
+.done-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem;
+}
+
+.done-btn button {
+  font-size: 1rem;
+  padding: 0.3rem 1rem;
+  background-color: var(--header-bg);
+  border: none;
+  border-radius: 0.5rem;
+  color: var(--header-text);
+  box-shadow: var(--drop-shadow);
+}
+
+.team-group {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 1rem;
+}
+
+.teams {
+  height: 100%;
+  width: 45%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.team-panels {
+  height: 25%;
+  width: 100%;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--drop-shadow);
+}
+
+.award-box {
+  height: 100%;
+  width: 20%;
+}
+
+.team-name-score {
+  height: 100%;
+  width: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.team-names {
+  width: 100%;
+  text-align: center;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+}
+
+.score-boxes {
+  width: 80%;
+  height: 2rem;
+  background-color: var(--score-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.medal-box {
+  height: 100%;
+  width: 20%;
+}
+
+.card-panels {
+  height: 72%;
+  width: 100%;
+  border-radius: 0.5rem;
+  box-shadow: var(--drop-shadow);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.2rem;
+  padding: 0.5rem;
+}
+
+.team1 {
+  background-color: var(--team1-bg);
+}
+
+.team2 {
+  background-color: var(--team2-bg);
+}
+
+.card-box {
+  height: 100%;
+  width: 100%;
+  border: 1px solid rgb(173, 172, 172);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.card-box img {
+  height: 100%;
+  width: 100%;
+}
+
+
+
+
+
+.card-box {
+  position: relative;
+  border: 4px solid transparent;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+
+  transition:
+    transform .35s ease,
+    opacity .35s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.card-box img {
+  display: block;
+  width: 100%;
+}
+
+/* ------------------------- */
+/* Selected */
+/* ------------------------- */
+
+.card-box.selected {
+  border-color: #FFD84D;
+  box-shadow:
+    0 0 10px #FFD84D,
+    0 0 25px #FFD84D;
+}
+
+/* ------------------------- */
+/* Correct */
+/* ------------------------- */
+
+.card-box.matched {
+  border-color: #37D84C;
+  box-shadow:
+    0 0 10px #37D84C,
+    0 0 28px #37D84C;
+}
+
+/* ------------------------- */
+/* Wrong */
+/* ------------------------- */
+
+.card-box.wrong {
+  border-color: #FF4B4B;
+  box-shadow:
+    0 0 10px #FF4B4B,
+    0 0 28px #FF4B4B;
+}
+
+/* ------------------------- */
+/* Hidden */
+/* ------------------------- */
+
+.card-box.hidden {
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
