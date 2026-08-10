@@ -1,5 +1,3 @@
-const awardBox1 = document.getElementById('awardBox1');
-const awardBox2 = document.getElementById('awardBox2');
 const teamName1 = document.getElementById('name1');
 const teamName2 = document.getElementById('name2');
 const score1 = document.getElementById('score1');
@@ -16,8 +14,24 @@ const secondMedal = document.getElementById('secondMedal');
 const announcementText = document.getElementById('announcementText');
 const playAgainBtn = document.getElementById('playAgainBtn');
 const doneBtn = document.getElementById('doneBtn');
+const pictureWordToggleBtn = document.getElementById('pictureWordToggleBtn');
+
+// audios
+const soundFiles = {
+  correct: '../assets/sounds/correct.mp3',
+  incorrect: '../assets/sounds/incorrect.mp3',
+  victory: '../assets/sounds/victory.mp3',
+  select: '../assets/sounds/select.mp3',
+}
 
 import { data } from "./data.js";
+
+// play sounds function
+function playSound(sound) {
+  const audio = new Audio(soundFiles[sound]);
+  audio.currentTime = 0;
+  audio.play();
+}
 
 // TEAM STATES
 const teamState = {
@@ -47,6 +61,17 @@ unitSelect.addEventListener('change', (e) => {
   populateCards(wordPairs1, 1);
   populateCards(wordPairs2, 2);
 })
+
+// The pictuer/word toggle button
+let showPicture = true;
+pictureWordToggleBtn.addEventListener('click', () => {
+  showPicture = !showPicture;
+  pictureWordToggleBtn.textContent = showPicture ? 'Words' : 'Pictures';
+
+  document.querySelectorAll('.card-box').forEach(cardBox => {
+    cardBox.classList.toggle('toggleShow');
+  })
+});
 
 // Returns a new shuffled array (Fisher-Yates shuffle)
 function shuffle(array) {
@@ -114,7 +139,11 @@ function populateCards(cards, team) {
     const cardImage = document.createElement("img");
     cardImage.src = card.imageUrl;
 
+    const cardText = document.createElement('h1');
+    cardText.textContent = card.word;
+
     cardBox.appendChild(cardImage);
+    cardBox.appendChild(cardText);
 
     // Store useful information
     cardBox.dataset.word = card.word;
@@ -134,6 +163,7 @@ populateCards(wordPairs2, 2);
 
 // CARD CLICK
 function handleCardClick(e) {
+  playSound('select');
 
   const card = e.currentTarget;
 
@@ -149,9 +179,7 @@ function handleCardClick(e) {
   // Ignore clicking the same card twice
   if (state.selectedCard === card) return;
 
-  // -----------------------
   // First Card
-  // -----------------------
   if (!state.selectedCard) {
 
     state.selectedCard = card;
@@ -160,9 +188,7 @@ function handleCardClick(e) {
     return;
   }
 
-  // -----------------------
   // Second Card
-  // -----------------------
   card.classList.add("selected");
 
   checkMatch(state.selectedCard, card, team);
@@ -171,15 +197,15 @@ function handleCardClick(e) {
 
 }
 
-// ===============================
 // CHECK MATCH
-// ===============================
 function checkMatch(card1, card2, team) {
 
   const isMatch =
     card1.dataset.rhyme === card2.dataset.rhyme;
 
   if (isMatch) {
+    playSound('correct');
+
     // Remove yellow border
     card1.classList.remove("selected");
     card2.classList.remove("selected");
@@ -188,7 +214,7 @@ function checkMatch(card1, card2, team) {
     card1.classList.add("matched");
     card2.classList.add("matched");
 
-    updateScore(team);
+    updateScore(team, true);
      teamState[team].hiddenCards += 2;
 
     // Shrink then disappear
@@ -207,6 +233,10 @@ function checkMatch(card1, card2, team) {
   }
 
   else {
+    playSound('incorrect');
+
+    // minus scores
+    updateScore(team, false);
 
     // Remove yellow
     card1.classList.remove("selected");
@@ -227,12 +257,10 @@ function checkMatch(card1, card2, team) {
 
 }
 
-// ===============================
 // SCORE
-// ===============================
-function updateScore(team) {
+function updateScore(team, state) {
 
-  teamState[team].score++;
+  teamState[team].score = state ? teamState[team].score + 1 : teamState[team].score - 1;
 
   if (team === 1) {
     score1.textContent = teamState[1].score;
@@ -286,6 +314,7 @@ function determineWinners() {
 
 // done button function
 doneBtn.addEventListener('click', () => {
+  playSound('victory');
   determineWinners();
 
   document.querySelector('.game-scene').style.display = "none";
