@@ -4,32 +4,49 @@ const teamName1 = document.getElementById('name1');
 const teamName2 = document.getElementById('name2');
 const score1 = document.getElementById('score1');
 const score2 = document.getElementById('score2');
-const medalBox1 = document.getElementById('medalBox1');
-const medalBox2 = document.getElementById('medalBox2');
 const cardPanel1 = document.getElementById('cardPanel1');
 const cardPanel2 = document.getElementById('cardPanel2');
+const unitSelect = document.getElementById('unitSelection');
+const firstWinnerName = document.getElementById('firstWinnerName');
+const secondWinnerName = document.getElementById('secondWinnerName');
+const firstWinnerScore = document.getElementById('firstWinnerScore');
+const secondWinnerScore = document.getElementById('secondWinnerScore');
+const firstMedal = document.getElementById('firstMedal');
+const secondMedal = document.getElementById('secondMedal');
+const announcementText = document.getElementById('announcementText');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const doneBtn = document.getElementById('doneBtn');
 
-import { data } from "../data/data.js";
+import { data } from "./data.js";
 
-const sortingLastTwoLetters = {};
-// sorting the words with the same last two ending letters
+// TEAM STATES
+const teamState = {
+  1: {
+    selectedCard: null,
+    score: 0,
+    hiddenCards: 0,
+  },
+  2: {
+    selectedCard: null,
+    score: 0,
+    hiddenCards: 0,
+  },
+};
+
+// Populating the unit selections
 data.forEach(unit => {
-  // extracting the last two letters
-  const sorting = unit.wordList.reduce((acc, item) => {
-    const ending = item.word.slice(-2);
-    if (!acc[ending]) acc[ending] = [];
-    acc[ending].push(item);
-    return acc;
-  }, {});
+  const unitOption = document.createElement('option');
+  unitOption.textContent = `Unit-${unit.unit}: ${unit.title}`;
+  unitOption.value = unit.unit;
+  unitSelect.appendChild(unitOption);
+})
 
-  // removing the words which don't have the same last two letters as others
-  Object.keys(sorting).forEach(key => {
-    if (sorting[key].length < 2) delete sorting[key];
-  })
-
-  // appending the filtered data into the object
-  sortingLastTwoLetters[unit.unit] = sorting;
-});
+unitSelect.addEventListener('change', (e) => {
+  const wordPairs1 = getRandomWords(data[e.target.value - 1].wordList);
+  const wordPairs2 = getRandomWords(data[e.target.value - 1].wordList);
+  populateCards(wordPairs1, 1);
+  populateCards(wordPairs2, 2);
+})
 
 // Returns a new shuffled array (Fisher-Yates shuffle)
 function shuffle(array) {
@@ -46,45 +63,40 @@ function shuffle(array) {
 // Returns a specified number of random rhyming pairs from a unit.
 const numOfCards = 6;
 function getRandomWords(unit) {
-  // Randomize the order of rhyme groups
-  const groups = shuffle(Object.values(unit));
+  const groups = shuffle(unit);
 
-  const words = [];
+  const selectedWords = [];
+  const shuffledGroups = groups.map(group => ({
+    ...group,
+    rhymingWords: shuffle(group.rhymingWords)
+  }));
 
-  for (const group of groups) {
-    // Randomize words inside this rhyme group
-    const shuffledGroup = shuffle(group);
+  while (selectedWords.length < numOfCards) {
+    let added = false;
 
-    // Take words two at a time (a rhyming pair)
-    for (let i = 0; i < shuffledGroup.length - 1; i += 2) {
-      words.push(shuffledGroup[i], shuffledGroup[i + 1]);
+    for (const group of shuffle(shuffledGroups)) {
+      if (group.rhymingWords.length >= 2) {
+        selectedWords.push(
+          group.rhymingWords.pop(),
+          group.rhymingWords.pop()
+        );
 
-      if (words.length === numOfCards) {
-        return shuffle(words); // optional: shuffle the final cards
+        added = true;
+
+        if (selectedWords.length >= numOfCards) {
+          return shuffle(selectedWords);
+        }
       }
     }
+
+    if (!added) break;
   }
 
-  return shuffle(words);
+  return shuffle(selectedWords);
 }
 
-const wordPairs1 = getRandomWords(sortingLastTwoLetters[1]);
-const wordPairs2 = getRandomWords(sortingLastTwoLetters[1]);
-
-
-// TEAM STATES
-const teamState = {
-  1: {
-    selectedCard: null,
-    score: 0,
-    hiddenCards: 0,
-  },
-  2: {
-    selectedCard: null,
-    score: 0,
-    hiddenCards: 0,
-  },
-};
+const wordPairs1 = getRandomWords(data[unitSelect.value - 1].wordList);
+const wordPairs2 = getRandomWords(data[unitSelect.value - 1].wordList);
 
 // CREATE CARDS
 function populateCards(cards, team) {
@@ -183,16 +195,15 @@ function checkMatch(card1, card2, team) {
     setTimeout(() => {
       card1.classList.add("hidden");
       card2.classList.add("hidden");
-
-      // regenerate the cards
-      if (teamState[team].hiddenCards >= numOfCards) {
-        populateCards(wordPairs1, 1);
-        populateCards(wordPairs2, 2);
-        teamState[team].hiddenCards = 0;
-      }
-
     }, 500);
 
+    // regenerate the cards
+    if (teamState[team].hiddenCards >= numOfCards) {
+      setTimeout(() => {
+        team === 1 ? populateCards(wordPairs1, 1) : populateCards(wordPairs2, 2);
+        teamState[team].hiddenCards = 0;
+      }, 1000)
+    }
   }
 
   else {
@@ -232,4 +243,55 @@ function updateScore(team) {
 
 }
 
+// determine the winners
+function determineWinners() {
+  const score1 = teamState[1].score;
+  const score2 = teamState[2].score;
 
+  // a tie condition
+  if (score1 !== 0 && score2 !== 0 && score1 === score2) {
+    firstWinnerName.textContent = teamName1.value;
+    firstWinnerScore.textContent = score1;
+    secondWinnerName.textContent = teamName2.value;
+    secondMedal.src = './assets/medal-first.png';
+    secondWinnerScore.textContent = score2;
+    return;
+  }
+
+  // not attempting condition
+  if (score1 === 0 && score2 === 0) {
+    firstWinnerName.textContent = teamName1.value;
+    firstMedal.src = './assets/medal-placeholder.png';
+    firstWinnerScore.textContent = score1;
+    secondWinnerName.textContent = teamName2.value;
+    secondMedal.src = './assets/medal-placeholder.png';
+    secondWinnerScore.textContent = score2;
+    announcementText.textContent = "Never giveup! Let's try one more time! 🚀💪"
+    return;
+  }
+
+  const firstTeam = score1 > score2 ? 1 : 2;
+  const secondTeam = firstTeam === 1 ? 2 : 1;
+
+  firstWinnerName.textContent =
+    firstTeam === 1 ? teamName1.value : teamName2.value;
+  firstWinnerScore.textContent =
+    firstTeam === 1 ? score1 : score2;
+
+  secondWinnerName.textContent =
+    secondTeam === 1 ? teamName1.value : teamName2.value;
+  secondWinnerScore.textContent =
+    secondTeam === 1 ? score1 : score2;
+}
+
+// done button function
+doneBtn.addEventListener('click', () => {
+  determineWinners();
+
+  document.querySelector('.game-scene').style.display = "none";
+  document.querySelector('.victory-scene').style.display = "flex";
+})
+
+playAgainBtn.addEventListener('click', () => {
+  location.reload();
+})

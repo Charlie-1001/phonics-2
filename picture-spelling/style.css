@@ -242,6 +242,7 @@ header {
 
 .lucky-box-container img {
   width: 40%;
+  cursor: pointer;
 }
 
 

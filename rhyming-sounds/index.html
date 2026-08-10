@@ -8,44 +8,68 @@
 </head>
 
 <body>
-  <div class="app">
+  <div class="game-scene">
     <div class="header">
       <h1>Rhyming Sounds</h1>
+      <select id="unitSelection"></select>
     </div>
 
-    <div class="done-btn">
-      <button>Done</button>
-    </div>
+    <div class="game-container">
+      <div class="done-btn">
+        <button id="doneBtn">Done</button>
+      </div>
 
-    <div class="team-group">
-      <!-- Team 1 -->
-      <div class="teams">
-        <div class="team-panels team1">
-          <div id="awardBox1" class="award-box"></div>
-          <div class="team-name-score">
+      <div class="team-group">
+        <!-- Team 1 -->
+        <div class="teams">
+          <div class="team-panels team1">
             <input id="name1" class="team-names" type="text" value="Team1">
             <div id="score1" class="score-boxes">0</div>
           </div>
-          <div id="medalBox1" class="medal-box"></div>
+
+          <div id="cardPanel1" class="card-panels team1"></div>
         </div>
 
-        <div id="cardPanel1" class="card-panels team1"></div>
-      </div>
-
-      <!-- Team 2 -->
-      <div class="teams">
-        <div class="team-panels team2">
-          <div id="awardBox2" class="award-box"></div>
-          <div class="team-name-score">
+        <!-- Team 2 -->
+        <div class="teams">
+          <div class="team-panels team2">
             <input id="name2" class="team-names" type="text" value="Team2">
             <div id="score2" class="score-boxes">0</div>
           </div>
-          <div id="medalBox2" class="medal-box"></div>
-        </div>
 
-        <div id="cardPanel2" class="card-panels team2"></div>
+          <div id="cardPanel2" class="card-panels team2"></div>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- The victory scene -->
+  <div class="victory-scene">
+    <h1 class="victory-text">VICTORY!</h1>
+
+    <div class="victory-teams-container">
+      <div id="firstWinner" class="victory-teams">
+        <h2 id="firstWinnerName"></h2>
+        <img id="firstMedal" src="./assets//medal-first.png" alt="first medal" />
+        <h3 id="firstWinnerScore"></h3>
+      </div>
+
+      <div class="trophy-box">
+        <img src="./assets/trophy.png" alt="trophy" />
+      </div>
+
+      <div id="secondWinner" class="victory-teams">
+        <h2 id="secondWinnerName"></h2>
+        <img id="secondMedal" src="./assets//medal-second.png" alt="second medal" />
+        <h3 id="secondWinnerScore"></h3>
+      </div>
+    </div>
+
+    <div class="announcement-box">
+      <h2 id="announcementText">You both did and amazing job! 🤓🎉</h2>
+    </div>
+
+    <button id="playAgainBtn">Play Again</button>
   </div>
 
   <!-- The script -->
