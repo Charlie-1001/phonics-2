@@ -38,20 +38,46 @@ let luckyBoxScoreValue2 = 0;
 let totalScoreValue1 = 0;
 let totalScoreValue2 = 0;
 import {data} from "../data/data.js";
-let unitIndex = "1"; // the initial unit
+import { data1 } from "./data.js";
+let soundId = "a"; // the initial unit
 const boxList = [
   {value: 5, imageUrl: "../assets/app-images/lucky-box-5.png"}, 
   {value: 10, imageUrl: "../assets/app-images/lucky-box-10.png"},
   {value: 15, imageUrl: "../assets/app-images/lucky-box-15.png"}
 ];
 
+let units = [];
+data1.forEach(unit => {
+  let reviewWords = [];
+  let reviewId = [];
+
+  unit.groups.forEach(wordGroup => {
+    units.push({
+      unit: unit.unit,
+      sound: unit.sound,
+      ...wordGroup,
+    });
+
+    reviewId.push(wordGroup.id);
+    reviewWords.push(...wordGroup.words);
+  });
+
+  // creating the reivew unit
+  units.push({
+    unit: unit.unit,
+    sound: unit.sound,
+    id: reviewId.join('-'),
+    words: reviewWords,
+  })
+})
+
 // dinamically create the option elements for the units
 function populateSelect() {
   unitSelection.innerHTML = "";
-  data.forEach(unit => {
+  units.forEach(unit => {
     const option = document.createElement("option");
-    option.value = unit.unit;
-    option.textContent = `Unit-${unit.unit}: ${unit.title}`;
+    option.value = unit.id;
+    option.textContent = `Unit-${unit.unit}: ${unit.sound}, ${unit.id}`;
     unitSelection.appendChild(option);
   })
 }
@@ -73,7 +99,7 @@ function resetScores() {
 
 // update the contents based on the unit selection
 unitSelection.addEventListener("change", (e) => {
-  unitIndex = e.target.value;
+  soundId = e.target.value;
   generateQuestion(letterBox1, imageSection1); 
   generateQuestion(letterBox2, imageSection2);
   resetScores();
@@ -83,8 +109,8 @@ unitSelection.addEventListener("change", (e) => {
 function generateQuestion(letterBox, imageSection) {
   letterBox.innerHTML = "";
   imageSection.innerHTML = "";
-  const currentUnit = data.find(unit => unit.unit === unitIndex);
-  const currentWordList = currentUnit.wordList;
+  const currentSound = units.find(unit => unit.id === soundId);
+  const currentWordList = currentSound.words;
   let wordIndex;
   if (letterBox.id === letterBox1.id) {
     wordIndex1 = (wordIndex1 + 1) % currentWordList.length;
@@ -114,8 +140,12 @@ generateQuestion(letterBox2, imageSection2);
 
 // function to scrumble the words
 function scrumbling(word) {
-  const scrumbled = word.split('').sort(() => Math.random() - 0.5).join('');
-  return scrumbled;
+  const chars = word.split('');
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
 }
 
 // To check the answer
@@ -123,7 +153,7 @@ let hits1 = 0;
 let hits2 = 0;
 function checkAnswer(letterBox, Index) {
   const unscrumbledWord = Array.from(letterBox.children).map(child => child.textContent).join('');
-  const originalWord = data.find(unit => unit.unit === unitIndex).wordList[Index].word;
+  const originalWord = units.find(unit => unit.id === soundId).words[Index].word;
   const longWord = unscrumbledWord.length > 5 ? true : false;
   // checking the correct and incorrect answers
   if (unscrumbledWord === originalWord) {
