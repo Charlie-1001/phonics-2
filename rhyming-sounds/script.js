@@ -16,6 +16,39 @@ const playAgainBtn = document.getElementById('playAgainBtn');
 const doneBtn = document.getElementById('doneBtn');
 const pictureWordToggleBtn = document.getElementById('pictureWordToggleBtn');
 
+// import and modify data to include the review units after two units
+import { data } from "./data.js";
+
+const unitsPerReview = 2;
+let units = [];
+
+for (let i = 0; i < data.length; i += unitsPerReview) {
+  const unitA = {
+    ...data[i],
+    id: units.length,
+  }
+  units.push(unitA);
+
+  const unitB = data[i + 1];
+  if (unitB) {
+    units.push({
+      ...unitB,
+      id: units.length,
+    })
+  }
+
+  if (data[i + 1]) {
+    units.push({
+      id: units.length,
+      unit: `Review-${(i/unitsPerReview) + 1}`,
+      title: `${data[i].title}, ${data[i + 1].title}`,
+      wordList: [
+        ...data[i].wordList, ...data[i + 1].wordList
+      ]
+    })
+  }
+}
+
 // audios
 const soundFiles = {
   correct: '../assets/sounds/correct.mp3',
@@ -23,8 +56,6 @@ const soundFiles = {
   victory: '../assets/sounds/victory.mp3',
   select: '../assets/sounds/select.mp3',
 }
-
-import { data } from "./data.js";
 
 // play sounds function
 function playSound(sound) {
@@ -48,16 +79,16 @@ const teamState = {
 };
 
 // Populating the unit selections
-data.forEach(unit => {
+units.forEach(unit => {
   const unitOption = document.createElement('option');
-  unitOption.textContent = `Unit-${unit.unit}: ${unit.title}`;
-  unitOption.value = unit.unit;
+  unitOption.textContent = `${unit.unit}: ${unit.title}`;
+  unitOption.value = unit.id;
   unitSelect.appendChild(unitOption);
 })
 
 unitSelect.addEventListener('change', (e) => {
-  const wordPairs1 = getRandomWords(data[e.target.value - 1].wordList);
-  const wordPairs2 = getRandomWords(data[e.target.value - 1].wordList);
+  const wordPairs1 = getRandomWords(data[e.target.value].wordList);
+  const wordPairs2 = getRandomWords(data[e.target.value].wordList);
   populateCards(wordPairs1, 1);
   populateCards(wordPairs2, 2);
 })
@@ -120,8 +151,8 @@ function getRandomWords(unit) {
   return shuffle(selectedWords);
 }
 
-const wordPairs1 = getRandomWords(data[unitSelect.value - 1].wordList);
-const wordPairs2 = getRandomWords(data[unitSelect.value - 1].wordList);
+const wordPairs1 = getRandomWords(units[unitSelect.value].wordList);
+const wordPairs2 = getRandomWords(units[unitSelect.value].wordList);
 
 // CREATE CARDS
 function populateCards(cards, team) {

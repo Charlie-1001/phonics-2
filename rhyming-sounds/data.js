@@ -1,7 +1,7 @@
 // The vocabulary dataset to be used in the game
 export const data = [
   { // unit 1
-    unit: "1",
+    unit: "Unit-1",
     title: "am, an",
     wordList: [
       { ending: "am", rhymingWords: [
@@ -20,7 +20,7 @@ export const data = [
   },
 
   { // unit 2
-    unit: "2",
+    unit: "Unit-2",
     title: "ad, ag, ap, at",
     wordList: [
       { ending: "ad", rhymingWords: [
@@ -47,7 +47,7 @@ export const data = [
   },
 
   { // unit 3
-    unit: "3",
+    unit: "Unit-3",
     title: "et, en, ed",
     wordList: [
       { ending: "et", rhymingWords: [
@@ -70,7 +70,7 @@ export const data = [
   },
 
   { // unit 4
-    unit: "4",
+    unit: "Unit-4",
     title: "ip, ib, id",
     wordList: [
       { ending: "ip", rhymingWords: [
@@ -93,7 +93,7 @@ export const data = [
   },
 
   { // unit 5
-    unit: "5",
+    unit: "Unit-5",
     title: "in, ig, it, ix",
     wordList: [
       { ending: "in", rhymingWords: [
@@ -120,7 +120,7 @@ export const data = [
   },
 
   { // unit 6
-    unit: "6",
+    unit: "Unit-6",
     title: "ox, ot, op",
     wordList: [
       { ending: "ox", rhymingWords: [
@@ -143,7 +143,7 @@ export const data = [
   },
 
   { // unit 7
-    unit: "7",
+    unit: "Unit-7",
     title: "ug, ud, up",
     wordList: [
       { ending: "ug", rhymingWords: [
@@ -166,7 +166,7 @@ export const data = [
   },
 
   { // unit 8
-    unit: "8",
+    unit: "Unit-8",
     title: "ut, ub, um, un",
     wordList: [
       { ending: "ut", rhymingWords: [
