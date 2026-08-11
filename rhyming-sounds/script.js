@@ -87,22 +87,28 @@ units.forEach(unit => {
 })
 
 unitSelect.addEventListener('change', (e) => {
-  const wordPairs1 = getRandomWords(data[e.target.value].wordList);
-  const wordPairs2 = getRandomWords(data[e.target.value].wordList);
+  const wordPairs1 = getRandomWords(units[e.target.value].wordList);
+  const wordPairs2 = getRandomWords(units[e.target.value].wordList);
   populateCards(wordPairs1, 1);
   populateCards(wordPairs2, 2);
 })
 
 // The pictuer/word toggle button
 let showPicture = true;
+
 pictureWordToggleBtn.addEventListener('click', () => {
   showPicture = !showPicture;
   pictureWordToggleBtn.textContent = showPicture ? 'Words' : 'Pictures';
-
   document.querySelectorAll('.card-box').forEach(cardBox => {
     cardBox.classList.toggle('toggleShow');
   })
 });
+
+function showHidePicture() {
+  document.querySelectorAll('.card-box').forEach(cardBox => {
+    showPicture ? cardBox.classList.remove('toggleShow') : cardBox.classList.add('toggleShow');
+  })
+}
 
 // Returns a new shuffled array (Fisher-Yates shuffle)
 function shuffle(array) {
@@ -185,6 +191,7 @@ function populateCards(cards, team) {
 
     panel.appendChild(cardBox);
 
+    showHidePicture();
   });
 
 }

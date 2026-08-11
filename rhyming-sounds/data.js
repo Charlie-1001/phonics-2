@@ -31,13 +31,13 @@ export const data = [
         { word: "bag", imageUrl: "../assets/images/bag.png" },
         { word: "rag", imageUrl: "../assets/images/rag.png" },
       ]},
-      { ending: "ag", rhymingWords: [
+      { ending: "ap", rhymingWords: [
         { word: "cap", imageUrl: "../assets/images/cap.png" },
         { word: "map", imageUrl: "../assets/images/map.png" },
         { word: "nap", imageUrl: "../assets/images/nap.png" },
         { word: "tap", imageUrl: "../assets/images/tap.png" },
       ]},
-      { ending: "ag", rhymingWords: [
+      { ending: "at", rhymingWords: [
         { word: "bat", imageUrl: "../assets/images/bat.png" },
         { word: "rat", imageUrl: "../assets/images/rat.png" },
         { word: "hat", imageUrl: "../assets/images/hat.png" },
