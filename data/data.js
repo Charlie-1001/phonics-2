@@ -1,4 +1,4 @@
-// The vocabulary dataset to be used in the game
+// Shared word and image records used by the picture-based games.
 export const data = [
   { // unit 1
     unit: "1",

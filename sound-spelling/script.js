@@ -8,6 +8,7 @@ const summaryAnimation = document.getElementById("summaryAnimation");
 const doneBtn = document.querySelectorAll(".done-btn");
 const summaryPanel = document.querySelector(".summary-panel");
 const gamePanel = document.querySelector(".container");
+const playAgainBtn = document.getElementById("playAgainBtn");
 const letterPanel1 = document.getElementById("letterPanel1");
 const letterPanel2 = document.getElementById("letterPanel2");
 const teamName1 = document.getElementById("teamName1");
@@ -16,11 +17,76 @@ const score1 = document.getElementById("score1");
 const score2 = document.getElementById("score2");
 const summaryTeam = document.getElementById("summaryTeam");
 const unitSelection = document.getElementById("unit-selection");
+const gameStatus = document.createElement("p");
 const correctSound = new Audio('../assets/sounds/correct.mp3');
 const incorrectSound = new Audio('../assets/sounds/incorrect.mp3');
 const victorySound = new Audio('../assets/sounds/victory.mp3');
 import {data} from "./data.js";
-let unitIndex = "1"; // the initial unit and topic
+let unitIndex = "1";
+let gameVersion = 0;
+gameStatus.className = "visually-hidden";
+gameStatus.setAttribute("aria-live", "polite");
+document.body.appendChild(gameStatus);
+
+function announce(message) {
+  gameStatus.textContent = "";
+  requestAnimationFrame(() => {
+    gameStatus.textContent = message;
+  });
+}
+
+function createTeamState(id, nameInput, scoreElement, dropzone, letterPanel) {
+  return {
+    id,
+    nameInput,
+    scoreElement,
+    dropzone,
+    letterPanel,
+    score: 0,
+    answerLocked: false,
+  };
+}
+
+const teams = [
+  createTeamState("team1", teamName1, score1, dropZone1, letterPanel1),
+  createTeamState("team2", teamName2, score2, dropZone2, letterPanel2),
+];
+
+function resetTeam(team) {
+  team.score = 0;
+  team.scoreElement.textContent = "0";
+  team.dropzone.replaceChildren();
+  team.letterPanel.replaceChildren();
+  team.answerLocked = false;
+}
+
+function resetGame({ preserveNames = true } = {}) {
+  gameVersion += 1;
+  document.body.style.cursor = "";
+  pointerDrags.forEach(drag => {
+    if (drag.source.closest(".letter-panel")) {
+      drag.bubble.remove();
+    }
+  });
+  pointerDrags.clear();
+  document.removeEventListener("pointermove", moveDrag);
+  document.removeEventListener("pointerup", finishDrag);
+  document.removeEventListener("pointercancel", cancelDrag);
+  document.querySelectorAll(".dropzone-ready, .dropzone-target").forEach(dropzone => {
+    dropzone.classList.remove("dropzone-ready", "dropzone-target");
+  });
+  teams.forEach(team => {
+    resetTeam(team);
+  });
+  summaryAnimation.replaceChildren();
+  summaryTeam.replaceChildren();
+  summaryPanel.style.display = "none";
+  gamePanel.style.display = "";
+  if (!preserveNames) {
+    teamName1.value = "Team-1";
+    teamName2.value = "Team-2";
+  }
+}
 
 // Dinamically create options elements in the select elements
 function populateSelect() {
@@ -34,162 +100,272 @@ function populateSelect() {
 }
 populateSelect();
 
+function getSelectedUnit() {
+  const selectedUnit = data.find(unit => unit.unit === unitIndex);
+  if (!selectedUnit) {
+    throw new Error(`Missing sound-spelling unit "${unitIndex}"`);
+  }
+  if (!Array.isArray(selectedUnit.wordList) || selectedUnit.wordList.length === 0) {
+    throw new Error(`Sound-spelling unit "${unitIndex}" has no words`);
+  }
+  return selectedUnit;
+}
+
+function createBubbleElement(word, teamId, unit) {
+  const bubble = document.createElement("div");
+  bubble.className = unit === "Testing" ? "spell-bubble" : "bubble";
+  bubble.textContent = word;
+  bubble.dataset.team = teamId;
+  bubble.setAttribute("aria-label", `Drag ${word}`);
+  bubble.tabIndex = 0;
+  bubble.setAttribute("role", "button");
+  bindBubbleInteractions(bubble);
+  return bubble;
+}
+
+function bindBubbleInteractions(bubble) {
+  bubble.addEventListener("pointerdown", startDrag);
+  bubble.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    moveBubbleWithKeyboard(bubble);
+  });
+}
+
+function moveBubbleWithKeyboard(bubble) {
+  const team = teams.find(item =>
+    item.letterPanel.contains(bubble) || item.dropzone.contains(bubble),
+  );
+  if (!team) return;
+
+  if (team.letterPanel.contains(bubble)) {
+    bubble.classList.add("new-bubble");
+    bubble.className = unitIndex === "Testing"
+      ? "spell-bubble new-bubble"
+      : "bubble new-bubble";
+    team.dropzone.appendChild(bubble);
+    announce(`${bubble.textContent} moved to ${team.nameInput.value || team.id} drop zone.`);
+  } else {
+    team.letterPanel.appendChild(bubble);
+    bubble.className = unitIndex === "Testing" ? "spell-bubble" : "bubble";
+    announce(`${bubble.textContent} moved back to ${team.nameInput.value || team.id} letter panel.`);
+  }
+  bubble.focus();
+}
+
 // update the changes from unit selection
 unitSelection.addEventListener("change", (e) => {
   unitIndex = e.target.value;
-  createBubble("team1", letterPanel1);
-  createBubble("team2", letterPanel2);
+  resetGame();
+  teams.forEach(team => createBubble(team.id, team.letterPanel));
+  announce(`Unit ${unitIndex} loaded.`);
 })
 
 // --- Create text bubbles and assign drag and drop listeners to them ---
 function createBubble(teamId, letterPanel) {
-    letterPanel.innerHTML = "";
-    dropZone1.innerHTML = "";
-    dropZone2.innerHTML = "";
-    const currentUnit = data.find(unit => unit.unit === unitIndex);
-    const currentWordList = currentUnit.wordList;
-    currentWordList.forEach(word => {
-      const bubble = document.createElement('div');
-      bubble.className = currentUnit.unit === "Testing" ? "spell-bubble" : "bubble";
-      bubble.textContent = word;
-      bubble.dataset.team = teamId;
-      bubble.dataset.panelOrigin = letterPanel;
-      bubble.addEventListener('touchstart', startDrag, {passive: false});
-      bubble.addEventListener('mousedown', startDrag);
-      letterPanel.appendChild(bubble);
-    });
+  const currentUnit = getSelectedUnit();
+  const fragment = document.createDocumentFragment();
+  letterPanel.replaceChildren();
+  dropZone1.replaceChildren();
+  dropZone2.replaceChildren();
+
+  currentUnit.wordList.forEach(word => {
+    fragment.appendChild(createBubbleElement(word, teamId, currentUnit.unit));
+  });
+  letterPanel.appendChild(fragment);
 }
 createBubble("team1", letterPanel1);
 createBubble("team2", letterPanel2);
 
 // The drag and drop functions
-const touchDrags = new Map();
+const pointerDrags = new Map();
 
-// --- DRAG START ---
-function startDrag(e) {
-  e.preventDefault();
-  const isTouch = e.type === 'touchstart';
-  const touches = isTouch ? e.changedTouches : [e];
-  for (const touch of touches) {
-    const clientX = isTouch ? touch.clientX : e.clientX;
-    const clientY = isTouch ? touch.clientY : e.clientY;
-    const id = isTouch ? touch.identifier : 'mouse';
-    const target = e.currentTarget;
-    const panelOrigin = target.parentNode;
-    const rect = target.getBoundingClientRect();
-    const offsetX = clientX - rect.left;
-    const offsetY = clientY - rect.top;
-    const draggedBubble = target.parentNode.className === "letter-panel" ? target.cloneNode(true) : target;
-    draggedBubble.classList.add('dragging');
-    document.body.appendChild(draggedBubble); // append the clonded bubbles to the DOM
-    moveAt(clientX, clientY, draggedBubble, offsetX, offsetY);
-    touchDrags.set(id, { bubble: draggedBubble, offsetX, offsetY, panelOrigin});
-    if (isTouch) {
-      document.addEventListener('touchmove', onMove, { passive: false });
-      document.addEventListener('touchend', onDrop);
+function startDrag(event) {
+  if (event.button !== undefined && event.button !== 0) return;
+
+  const source = event.currentTarget;
+  const sourceTeam = teams.find(team =>
+    team.letterPanel.contains(source) || team.dropzone.contains(source),
+  );
+  if (!sourceTeam) return;
+
+  const rect = source.getBoundingClientRect();
+  const dragVersion = gameVersion;
+  const bubble = source.closest(".letter-panel")
+    ? source.cloneNode(true)
+    : source;
+
+  bubble.dataset.team = sourceTeam.id;
+  bubble.classList.add("dragging");
+  bubble.style.pointerEvents = "none";
+  bubble.style.left = `${event.clientX - rect.left}px`;
+  bubble.style.top = `${event.clientY - rect.top}px`;
+
+  if (source.closest(".letter-panel")) {
+    document.body.appendChild(bubble);
+  }
+
+  bubble.setPointerCapture?.(event.pointerId);
+  pointerDrags.set(event.pointerId, {
+    bubble,
+    source,
+    sourceTeam,
+    dragVersion,
+    offsetX: event.clientX - rect.left,
+    offsetY: event.clientY - rect.top,
+  });
+
+  document.addEventListener("pointermove", moveDrag);
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", cancelDrag);
+  sourceTeam.dropzone.classList.add("dropzone-ready");
+  event.preventDefault();
+}
+
+function moveDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+
+  drag.bubble.style.left = `${event.clientX - drag.offsetX}px`;
+  drag.bubble.style.top = `${event.clientY - drag.offsetY}px`;
+
+  const target = document.elementFromPoint(event.clientX, event.clientY);
+  const targetDropzone = target?.closest(".dropzone");
+  document.querySelectorAll(".dropzone.dropzone-target").forEach(dropzone => {
+    dropzone.classList.remove("dropzone-target");
+  });
+
+  if (targetDropzone === drag.sourceTeam.dropzone) {
+    targetDropzone.classList.add("dropzone-target");
+  }
+  event.preventDefault();
+}
+
+function finishDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+
+  const target = document.elementFromPoint(event.clientX, event.clientY);
+  const targetDropzone = target?.closest(".dropzone");
+  const validDrop =
+    drag.dragVersion === gameVersion &&
+    targetDropzone === drag.sourceTeam.dropzone;
+
+  if (validDrop) {
+    if (drag.source.closest(".letter-panel")) {
+      drag.bubble.classList.remove("dragging");
+      drag.bubble.classList.add("new-bubble");
+      drag.bubble.style.pointerEvents = "";
+      bindBubbleInteractions(drag.bubble);
+      insertBubbleAtPoint(drag.bubble, drag.sourceTeam.dropzone, event.clientX);
     } else {
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onDrop);
+      drag.bubble.classList.remove("dragging");
+      drag.bubble.style.pointerEvents = "";
+      insertBubbleAtPoint(drag.bubble, drag.sourceTeam.dropzone, event.clientX);
     }
+  } else if (drag.source.closest(".letter-panel")) {
+    drag.bubble.remove();
+  }
+
+  cleanupDrag(event.pointerId, drag);
+  event.preventDefault();
+}
+
+function cancelDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+  if (drag.source.closest(".letter-panel")) {
+    drag.bubble.remove();
+  }
+  cleanupDrag(event.pointerId, drag);
+}
+
+function cleanupDrag(pointerId, drag) {
+  drag.bubble.classList.remove("dragging");
+  drag.bubble.style.pointerEvents = "";
+  drag.bubble.style.left = "";
+  drag.bubble.style.top = "";
+  drag.sourceTeam.dropzone.classList.remove("dropzone-ready", "dropzone-target");
+  pointerDrags.delete(pointerId);
+
+  if (pointerDrags.size === 0) {
+    document.removeEventListener("pointermove", moveDrag);
+    document.removeEventListener("pointerup", finishDrag);
+    document.removeEventListener("pointercancel", cancelDrag);
   }
 }
 
-// --- DRAG MOVE ---
-function onMove(e) {
-  const isTouch = e.type === 'touchmove';
-  const touches = isTouch ? e.changedTouches : [e];
+function insertBubbleAtPoint(bubble, dropzone, clientX) {
+  const existingBubbles = Array.from(
+    dropzone.querySelectorAll(".new-bubble"),
+  ).filter(candidate => candidate !== bubble);
+  const nextBubble = existingBubbles.find(candidate => {
+    const rect = candidate.getBoundingClientRect();
+    return clientX < rect.left + rect.width / 2;
+  });
 
-  for (const touch of touches) {
-    const id = isTouch ? touch.identifier : 'mouse';
-    const dragData = touchDrags.get(id);
-    if (!dragData) continue;
-    moveAt(touch.clientX, touch.clientY, dragData.bubble, dragData.offsetX, dragData.offsetY);
-  }
-}
-
-function moveAt(x, y, bubble, offsetX, offsetY) {
-  bubble.style.left = x - offsetX + 'px';
-  bubble.style.top = y - offsetY + 'px';
-}
-
-// --- DRAG DROP ---
-function onDrop(e) {
-  const isTouch = e.type === 'touchend';
-  const touches = isTouch ? e.changedTouches : [e];
-  document.body.style.cursor = '';
-  for (const touch of touches) {
-    const id = isTouch ? touch.identifier : 'mouse';
-    const dragData = touchDrags.get(id);
-    if (!dragData) continue;
-    const panelOrigin = dragData.panelOrigin;
-    const bubble = dragData.bubble;
-    const clientX = touch.clientX;
-    const clientY = touch.clientY;
-    const target = document.elementFromPoint(clientX, clientY);
-    const dropzone = target?.closest('.dropzone');
-    
-    if ((dropzone && dropzone.closest('.team').id === panelOrigin.closest('.team').id)) {
-      bubble.classList.remove('dragging');
-      bubble.classList.add('new-bubble');
-      bubble.addEventListener("touchstart", startDrag, {passive: true});
-      bubble.addEventListener("mousedown", startDrag);
-      const all = Array.from(dropzone.querySelectorAll('.new-bubble'));
-      let inserted = false;
-      for (let b of all) {
-        const rect = b.getBoundingClientRect();
-        if (clientX < rect.left + rect.width / 2) {
-          dropzone.insertBefore(bubble, b);
-          inserted = true;
-          break;
-        }
-      }
-      if (!inserted) dropzone.appendChild(bubble);
-    } else {
-      bubble.remove();
-    }
-    touchDrags.delete(id);
-    if (touchDrags.size === 0) {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onDrop);
-      document.removeEventListener('touchmove', onMove);
-      document.removeEventListener('touchend', onDrop);
-    }
+  if (nextBubble) {
+    dropzone.insertBefore(bubble, nextBubble);
+  } else {
+    dropzone.appendChild(bubble);
   }
 }
 
 // --- CHECK ANSWERS ---
-function correctAnswer(score, dropzone, panel) {
+function correctAnswer(team) {
+  const { scoreElement: score, dropzone } = team;
+  if (team.answerLocked || !dropzone.querySelector(".new-bubble")) return;
+
+  team.answerLocked = true;
   correctSound.pause();
   correctSound.currentTime = 0;
   correctSound.play();
-  score.innerText = parseInt(score.innerText) + 5;
+  team.score += 5;
+  score.textContent = team.score;
+  announce(`${team.nameInput.value || team.id} answer marked correct. Score ${team.score}.`);
   dropzone.querySelectorAll('.new-bubble').forEach(bubble => {
     bubble.style.backgroundColor = 'rgb(131, 245, 131)';
     bubble.style.color = 'white';
+    const version = gameVersion;
     setTimeout(() => {
+      if (version !== gameVersion) return;
       bubble.remove();
+      if (!dropzone.querySelector(".new-bubble")) {
+        team.answerLocked = false;
+      }
     }, 1000);
   });
 }
 
-function wrongAnswer(score, dropzone, panel) {
+function wrongAnswer(team) {
+  const { scoreElement: score, dropzone } = team;
+  if (team.answerLocked || !dropzone.querySelector(".new-bubble")) return;
+
+  team.answerLocked = true;
   incorrectSound.pause();
   incorrectSound.currentTime = 0;
   incorrectSound.play();
-  score.innerText = parseInt(score.innerText) - 2;
+  team.score -= 2;
+  score.textContent = team.score;
+  announce(`${team.nameInput.value || team.id} answer marked incorrect. Score ${team.score}.`);
   dropzone.querySelectorAll('.new-bubble').forEach(bubble => {
     bubble.style.backgroundColor = 'rgb(245, 131, 131)';
     bubble.style.color = 'white';
+    const version = gameVersion;
     setTimeout(() => {
+      if (version !== gameVersion) return;
       bubble.remove();
+      if (!dropzone.querySelector(".new-bubble")) {
+        team.answerLocked = false;
+      }
     }, 1000);
   });
 }
 
-correctBtn1.addEventListener("click", () => correctAnswer(score1, dropZone1, "panel1"));
-wrongBtn1.addEventListener("click", () => wrongAnswer(score1, dropZone1, "panel1"));
-correctBtn2.addEventListener("click", () => correctAnswer(score2, dropZone2, "panel2"));
-wrongBtn2.addEventListener("click", () => wrongAnswer(score2, dropZone2, "panel2"));
+correctBtn1.addEventListener("click", () => correctAnswer(teams[0]));
+wrongBtn1.addEventListener("click", () => wrongAnswer(teams[0]));
+correctBtn2.addEventListener("click", () => correctAnswer(teams[1]));
+wrongBtn2.addEventListener("click", () => wrongAnswer(teams[1]));
 
 // --- SUMMARY SECTION ---
 function summaryVideo() {
@@ -206,36 +382,49 @@ function summaryVideo() {
   const img = document.createElement('img');
   img.className = 'animation-gif';
   img.src = imgSources[randomIndex];
+  img.alt = "Celebration animation";
   summaryAnimation.appendChild(img);
 }
 
 function determineWinners() {
-  const score1Value = parseInt(score1.innerText);
-  const score2Value = parseInt(score2.innerText);
+  const score1Value = teams[0].score;
+  const score2Value = teams[1].score;
+  summaryTeam.replaceChildren();
+
+  const team1Line = document.createElement("p");
+  const team2Line = document.createElement("p");
+  team1Line.textContent = `${teamName1.value || "Team 1"}: Score ${score1Value}`;
+  team2Line.textContent = `${teamName2.value || "Team 2"}: Score ${score2Value}`;
+
   if (score1Value > score2Value) {
-    summaryTeam.innerHTML = `🥇 ${teamName1.value}: Score: ${score1Value} <br> 🥈 ${teamName2.value}: Score: ${score2Value}`;
+    team1Line.prepend(document.createTextNode("🥇 "));
+    team2Line.prepend(document.createTextNode("🥈 "));
   } else if (score1Value === score2Value) {
-    summaryTeam.innerHTML = `${teamName1.value}: Score: ${score1Value} 🤝 ${teamName2.value}: Score: ${score2Value}`;
+    team1Line.prepend(document.createTextNode("🤝 "));
+    team2Line.prepend(document.createTextNode("🤝 "));
   } else {
-    summaryTeam.innerHTML = `🥇 ${teamName2.value}: Score: ${score2Value} <br> 🥈 ${teamName1.value}: Score: ${score1Value}`;
+    team1Line.prepend(document.createTextNode("🥈 "));
+    team2Line.prepend(document.createTextNode("🥇 "));
   }
+
+  summaryTeam.append(team1Line, team2Line);
   victorySound.play();
   summaryVideo();
+  announce("Game summary ready.");
 }
 
 doneBtn.forEach(btn => {
   btn.addEventListener("click", () => {
+    gameVersion += 1;
+    announce("Game finished.");
     gamePanel.style.display = 'none';
-    summaryPanel.style.display = 'block';
-    document.body.style.backgroundImage = "url('../assets/app-images/victory-background.jpg')";
+    summaryPanel.style.display = 'grid';
     determineWinners();
   });
 });
 
-// Resize the game height to fit the screen
-function resizeGameHeight() {
-  document.documentElement.style.height = `${window.innerHeight}px`;
-  document.body.style.height = `${window.innerHeight}px`;
-}
-resizeGameHeight();
-window.addEventListener('resize', resizeGameHeight);
+playAgainBtn.addEventListener("click", () => {
+  resetGame();
+  teams.forEach(team => createBubble(team.id, team.letterPanel));
+  announce("New game started.");
+});

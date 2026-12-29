@@ -21,30 +21,138 @@ const checkBtn2 = document.getElementById("checkBtn2");
 const unitSelection = document.getElementById("unit-selection");
 const playAgainOverlay = document.querySelector(".play-again-overlay");
 const playAgainBtn = document.getElementById("playAgainBtn");
+const finalMessage = document.getElementById("finalMessage");
+const gameStatus = document.getElementById("gameStatus");
+const luckyBoxButton1 = document.getElementById("luckyBoxButton1");
+const luckyBoxButton2 = document.getElementById("luckyBoxButton2");
 const magicSound = new Audio('../assets/sounds/magic-sound.mp3');
 const correctSound = new Audio('../assets/sounds/correct.mp3');
 const incorrectSound = new Audio('../assets/sounds/incorrect.mp3');
 const victorySound = new Audio('../assets/sounds/victory.mp3');
-let wordIndex1 = Math.floor(Math.random() * 10);
-let wordIndex2 = Math.floor(Math.random() * 10);
-let correctScoreValue1 = 0;
-let correctScoreValue2 = 0;
-let incorrectScoreValue1 = 0;
-let incorrectScoreValue2 = 0;
-let bonusScoreValue1 = 0;
-let bonusScoreValue2 = 0;
-let luckyBoxScoreValue1 = 0;
-let luckyBoxScoreValue2 = 0;
-let totalScoreValue1 = 0;
-let totalScoreValue2 = 0;
 import {data} from "../data/data.js";
 import { data1 } from "./data.js";
-let soundId = "a"; // the initial unit
+let soundId = "";
+let currentUnit;
+let roundVersion = 0;
+let summaryScheduled = false;
+const wideSmartboardQuery = window.matchMedia(
+  "(min-width: 1024px) and (min-height: 600px)",
+);
+const gameMode = wideSmartboardQuery.matches ? "two-team" : "solo";
+let gameFinished = false;
+document.body.dataset.gameMode = gameMode;
+const vocabularyByWord = new Map(
+  data.flatMap(unit => unit.wordList).map(word => [word.word, word])
+);
 const boxList = [
   {value: 5, imageUrl: "../assets/app-images/lucky-box-5.png"}, 
   {value: 10, imageUrl: "../assets/app-images/lucky-box-10.png"},
   {value: 15, imageUrl: "../assets/app-images/lucky-box-15.png"}
 ];
+
+function createTeamState(letterBox, imageSection, scoreElements, luckyBoxImage) {
+  return {
+    letterBox,
+    imageSection,
+    luckyBoxImage,
+    scores: {
+      correct: scoreElements.correct,
+      incorrect: scoreElements.incorrect,
+      bonus: scoreElements.bonus,
+      luckyBox: scoreElements.luckyBox,
+      total: scoreElements.total,
+    },
+    values: {
+      correct: 0,
+      incorrect: 0,
+      bonus: 0,
+      luckyBox: 0,
+      total: 0,
+    },
+    hits: 0,
+    luckyBoxOpened: false,
+    wordIndex: -1,
+    questionQueue: [],
+  };
+}
+
+const team1 = createTeamState(
+  letterBox1,
+  imageSection1,
+  {
+    correct: correctScore1,
+    incorrect: incorrectScore1,
+    bonus: bonusScore1,
+    luckyBox: luckyBoxScore1,
+    total: totalScore1,
+  },
+  luckyBoxImg1,
+);
+
+const team2 = createTeamState(
+  letterBox2,
+  imageSection2,
+  {
+    correct: correctScore2,
+    incorrect: incorrectScore2,
+    bonus: bonusScore2,
+    luckyBox: luckyBoxScore2,
+    total: totalScore2,
+  },
+  luckyBoxImg2,
+);
+
+function getTeam(letterBox) {
+  return letterBox === letterBox1 ? team1 : team2;
+}
+
+function resetTeamState(team) {
+  team.values.correct = 0;
+  team.values.incorrect = 0;
+  team.values.bonus = 0;
+  team.values.luckyBox = 0;
+  team.values.total = 0;
+  team.hits = 0;
+  team.luckyBoxOpened = false;
+  team.wordIndex = -1;
+  team.questionQueue = [];
+  team.luckyBoxImage.src = "../assets/app-images/lucky-box-closed.png";
+  team.luckyBoxImage.alt = "Closed Lucky Box";
+  const luckyBoxButton = team === team1 ? luckyBoxButton1 : luckyBoxButton2;
+  luckyBoxButton.disabled = false;
+  renderTeamScores(team);
+}
+
+function renderTeamScores(team) {
+  Object.entries(team.scores).forEach(([name, element]) => {
+    element.textContent = team.values[name];
+  });
+  team.scores.total.style.color = team.values.total > 0 ? "greenyellow" : "red";
+}
+
+function updateTeamTotal(team) {
+  team.values.total =
+    team.values.correct +
+    team.values.bonus +
+    team.values.luckyBox -
+    (team.values.incorrect * 2);
+  renderTeamScores(team);
+}
+
+function announce(message) {
+  gameStatus.textContent = "";
+  requestAnimationFrame(() => {
+    gameStatus.textContent = message;
+  });
+}
+
+function getVocabularyWord(word) {
+  const vocabularyWord = vocabularyByWord.get(word);
+  if (!vocabularyWord) {
+    throw new Error(`Missing vocabulary entry for "${word}"`);
+  }
+  return vocabularyWord;
+}
 
 let units = [];
 data1.forEach(unit => {
@@ -52,14 +160,16 @@ data1.forEach(unit => {
   let reviewId = [];
 
   unit.groups.forEach(wordGroup => {
+    const words = wordGroup.words.map(getVocabularyWord);
     units.push({
       unit: unit.unit,
       sound: unit.sound,
       ...wordGroup,
+      words,
     });
 
     reviewId.push(wordGroup.id);
-    reviewWords.push(...wordGroup.words);
+    reviewWords.push(...words);
   });
 
   // creating the reivew unit
@@ -83,193 +193,228 @@ function populateSelect() {
 }
 populateSelect();
 
+function getShuffledIndexes(length) {
+  const indexes = Array.from({ length }, (_, index) => index);
+  for (let index = indexes.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [indexes[index], indexes[randomIndex]] = [indexes[randomIndex], indexes[index]];
+  }
+  return indexes;
+}
+
+function resetQuestionQueue(team) {
+  team.questionQueue = getShuffledIndexes(currentUnit.words.length);
+  team.wordIndex = -1;
+}
+
+function selectNextWordIndex(team) {
+  if (team.questionQueue.length === 0) {
+    resetQuestionQueue(team);
+  }
+  team.wordIndex = team.questionQueue.shift();
+  return team.wordIndex;
+}
+
 function resetScores() {
-  correctScoreValue1 = 0;
-  correctScoreValue2 = 0;
-  incorrectScoreValue1 = 0;
-  incorrectScoreValue2 = 0;
-  bonusScoreValue1 = 0;
-  bonusScoreValue2 = 0;
-  luckyBoxScoreValue1 = 0;
-  luckyBoxScoreValue2 = 0;
-  totalScoreValue1 = 0;
-  totalScoreValue2 = 0;
-  document.querySelectorAll('.score-value').forEach(score => score.textContent = 0);
+  resetTeamState(team1);
+  resetTeamState(team2);
 }
 
 // update the contents based on the unit selection
 unitSelection.addEventListener("change", (e) => {
+  roundVersion += 1;
+  summaryScheduled = false;
   soundId = e.target.value;
-  generateQuestion(letterBox1, imageSection1); 
-  generateQuestion(letterBox2, imageSection2);
+  currentUnit = units.find(unit => unit.id === soundId);
+  gameFinished = false;
+  playAgainOverlay.style.display = "none";
+  playAgainOverlay.setAttribute("aria-hidden", "true");
+  finalMessage.textContent = "";
+  checkBtn1.style.display = "";
+  checkBtn1.disabled = false;
+  checkBtn2.style.display = "";
+  checkBtn2.disabled = false;
   resetScores();
+  resetQuestionQueue(team1);
+  if (gameMode === "two-team") resetQuestionQueue(team2);
+  generateQuestion(team1);
+  if (gameMode === "two-team") generateQuestion(team2);
+  announce("Unit changed. New picture spelling questions are ready.");
 })
 
-// Generate the scrumbled letters and pictures
-function generateQuestion(letterBox, imageSection) {
+// Generate the scrambled letters and pictures
+function generateQuestion(team) {
+  const { letterBox, imageSection } = team;
   letterBox.innerHTML = "";
   imageSection.innerHTML = "";
-  const currentSound = units.find(unit => unit.id === soundId);
-  const currentWordList = currentSound.words;
-  let wordIndex;
-  if (letterBox.id === letterBox1.id) {
-    wordIndex1 = (wordIndex1 + 1) % currentWordList.length;
-    wordIndex = wordIndex1;
-  } else {
-    wordIndex2 = (wordIndex2 + 1) % currentWordList.length;
-    wordIndex = wordIndex2;
-  }
-  const currentWord = currentWordList[wordIndex].word;
-  const scrumbledWord = scrumbling(currentWord);
-  scrumbledWord.split('').forEach(letter => {
+  const wordIndex = selectNextWordIndex(team);
+  const currentWord = currentUnit.words[wordIndex].word;
+  const scrambledWord = scrambling(currentWord);
+
+  scrambledWord.split('').forEach(letter => {
     const letterSpan = document.createElement("span");
     letterSpan.textContent = letter;
-    letterSpan.className = "scrumbled-letter";
-    letterSpan.draggable = true;
-    letterSpan.addEventListener('touchstart', startDrag, { passive: false });
-    letterSpan.addEventListener('mousedown', startDrag);
+    letterSpan.className = "scrambled-letter";
+    letterSpan.setAttribute("aria-label", `Letter ${letter}. Drag to reorder.`);
+    letterSpan.addEventListener("pointerdown", startDrag);
     letterBox.appendChild(letterSpan);
   });
+
   const currentImage = document.createElement("img");
-  currentImage.src = currentWordList[wordIndex].imageUrl;
+  currentImage.src = currentUnit.words[wordIndex].imageUrl;
+  currentImage.alt = `Picture for the word ${currentWord}`;
   currentImage.className = "vocabulary-img";
   imageSection.appendChild(currentImage);
 }
-generateQuestion(letterBox1, imageSection1); 
-generateQuestion(letterBox2, imageSection2);
 
 // function to scrumble the words
-function scrumbling(word) {
+function scrambling(word) {
   const chars = word.split('');
   for (let i = chars.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [chars[i], chars[j]] = [chars[j], chars[i]];
   }
-  return chars.join('');
+
+  const scrambled = chars.join('');
+  return scrambled === word && word.length > 1
+    ? `${chars.slice(1).join('')}${chars[0]}`
+    : scrambled;
 }
 
+soundId = unitSelection.value || units[0]?.id || "";
+currentUnit = units.find(unit => unit.id === soundId);
+resetQuestionQueue(team1);
+if (gameMode === "two-team") resetQuestionQueue(team2);
+generateQuestion(team1);
+if (gameMode === "two-team") generateQuestion(team2);
+
 // To check the answer
-let hits1 = 0;
-let hits2 = 0;
-function checkAnswer(letterBox, Index) {
-  const unscrumbledWord = Array.from(letterBox.children).map(child => child.textContent).join('');
-  const originalWord = units.find(unit => unit.id === soundId).words[Index].word;
-  const longWord = unscrumbledWord.length > 5 ? true : false;
+function checkAnswer(letterBox, wordIndex) {
+  const team = getTeam(letterBox);
+  const unscrambledWord = Array.from(letterBox.children).map(child => child.textContent).join('');
+  const originalWord = currentUnit.words[wordIndex].word;
+  const isLongWord = unscrambledWord.length > 5;
+
   // checking the correct and incorrect answers
-  if (unscrumbledWord === originalWord) {
+  if (unscrambledWord === originalWord) {
     correctSound.play();
-    if (letterBox === letterBox1) {
-      hits1 += 1;
-      longWord ? correctScoreValue1 += 8 : correctScoreValue1 += 5;
-      correctScore1.textContent = correctScoreValue1;
-      Array.from(letterBox1.children).forEach(letter => letter.style.backgroundColor = "rgb(7, 175, 7)");
-    } else {
-      hits2 += 1;
-      longWord ? correctScoreValue2 += 8 : correctScoreValue2 += 5;
-      correctScore2.textContent = correctScoreValue2;
-      Array.from(letterBox2.children).forEach(letter => letter.style.backgroundColor = "rgb(7, 175, 7)");
-    }
+    team.hits += 1;
+    team.values.correct += isLongWord ? 8 : 5;
+    Array.from(letterBox.children).forEach(letter => {
+      letter.style.backgroundColor = "rgb(7, 175, 7)";
+    });
+    announce(`${team === team1 ? "Team 1" : "Team 2"} answer is correct.`);
   } else {
     incorrectSound.play();
-    if (letterBox === letterBox1) {
-      incorrectScoreValue1 -= 2;
-      incorrectScore1.textContent = incorrectScoreValue1;
-      Array.from(letterBox1.children).forEach(letter => letter.style.backgroundColor = "rgb(240, 52, 52)");
-    } else {
-      incorrectScoreValue2 -= 2;
-      incorrectScore2.textContent = incorrectScoreValue2;
-      Array.from(letterBox2.children).forEach(letter => letter.style.backgroundColor = "rgb(240, 52, 52)");
-    }     
+    team.values.incorrect += 1;
+    Array.from(letterBox.children).forEach(letter => {
+      letter.style.backgroundColor = "rgb(240, 52, 52)";
+    });
+    announce(`${team === team1 ? "Team 1" : "Team 2"} answer is incorrect.`);
   }
 
-  // updating the bonus score and total score
-  if (letterBox === letterBox1) {
-    totalScoreValue1 = correctScoreValue1 + incorrectScoreValue1 + bonusScoreValue1 + luckyBoxScoreValue1;
-    totalScore1.textContent = totalScoreValue1;
-    totalScore1.style.color = totalScoreValue1 > 0 ? "greenyellow" : "red";
-    if (hits1 > 0 && hits1 % 5 === 0) {
-      bonusScoreValue1 += 10;
-      bonusScore1.textContent = bonusScoreValue1;
-    }
-  } else {
-      totalScoreValue2 = correctScoreValue2 + incorrectScoreValue2 + bonusScoreValue2 + luckyBoxScoreValue2;
-      totalScore2.textContent = totalScoreValue2;
-      totalScore2.style.color = totalScoreValue2 > 0 ? "greenyellow" : "red";
-      if (hits2 > 0 && hits2 % 5 === 0) {
-        bonusScoreValue2 += 10;
-        bonusScore2.textContent = bonusScoreValue2;
-      }
+  if (team.hits > 0 && team.hits % 5 === 0) {
+    team.values.bonus += 10;
   }
+
+  updateTeamTotal(team);
 }
 
 // check button functions
 checkBtn1.addEventListener("click", () => {
+  if (gameFinished) return;
+  const version = roundVersion;
   checkBtn1.disabled = true;
-  checkAnswer(letterBox1, wordIndex1);
+  checkAnswer(letterBox1, team1.wordIndex);
   setTimeout(() => {
-    generateQuestion(letterBox1, imageSection1);
+    if (version !== roundVersion || gameFinished) return;
+    generateQuestion(team1);
     checkBtn1.disabled = false;
   }, 1000);
 })
 
 checkBtn2.addEventListener("click", () => {
+  if (gameMode !== "two-team" || gameFinished) return;
+  const version = roundVersion;
   checkBtn2.disabled = true;
-  checkAnswer(letterBox2, wordIndex2);
+  checkAnswer(letterBox2, team2.wordIndex);
   setTimeout(() => {
-    generateQuestion(letterBox2, imageSection2);
+    if (version !== roundVersion || gameFinished) return;
+    generateQuestion(team2);
     checkBtn2.disabled = false;
   }, 1000);
 })
 
 // The lucky box section
-let box1Clicked = false;
-let box2Clicked = false;
-function luckyDraw(box) {
+function luckyDraw(team) {
+  if (team.luckyBoxOpened || gameFinished) return;
+
+  const version = roundVersion;
+  team.luckyBoxOpened = true;
+  team.luckyBoxImage.alt = "Opening Lucky Box";
+  const luckyBoxButton = team === team1 ? luckyBoxButton1 : luckyBoxButton2;
+  luckyBoxButton.disabled = true;
+  announce(`${team === team1 ? "Team 1" : "Team 2"} Lucky Box opened.`);
   magicSound.pause();
   magicSound.currentTime = 0;
   magicSound.play();
-  if (box === luckyBoxImg1) {
-    const luckyIndex1 = Math.floor((Math.random() * boxList.length));
-    setTimeout(() => {
-      luckyBoxImg1.src = boxList[luckyIndex1].imageUrl;
-      luckyBoxScoreValue1 = boxList[luckyIndex1].value;
-      luckyBoxScore1.textContent = luckyBoxScoreValue1;
-      totalScoreValue1 += luckyBoxScoreValue1;
-      totalScore1.textContent = totalScoreValue1;
-      totalScore1.style.color = totalScoreValue1 > 0 ? "greenyellow" : "red";
-      box1Clicked = true;
-      if (box1Clicked === true && box2Clicked === true) {
-        setTimeout(() => gameSummary(), 2000);
-      } else {
-        return
-      }
-    }, 1000);
-  } else {
-    const luckyIndex2 = Math.floor((Math.random() * boxList.length));
-    setTimeout(() => {
-      luckyBoxImg2.src = boxList[luckyIndex2].imageUrl;
-      luckyBoxScoreValue2 = boxList[luckyIndex2].value;
-      luckyBoxScore2.textContent = luckyBoxScoreValue2;
-      totalScoreValue2 += luckyBoxScoreValue2;
-      totalScore2.textContent = totalScoreValue2;
-      totalScore2.style.color = totalScoreValue2 > 0 ? "greenyellow" : "red";
-      box2Clicked = true;
-      if (box1Clicked === true && box2Clicked === true) {
+
+  const luckyIndex = Math.floor(Math.random() * boxList.length);
+  setTimeout(() => {
+    if (version !== roundVersion) return;
+    team.luckyBoxImage.src = boxList[luckyIndex].imageUrl;
+    team.luckyBoxImage.alt = `Lucky Box: ${boxList[luckyIndex].value} points`;
+    team.values.luckyBox = boxList[luckyIndex].value;
+    updateTeamTotal(team);
+
+    if (gameMode === "solo") {
+      setTimeout(() => {
+        if (version !== roundVersion || gameFinished) return;
+        gameSummarySolo();
         setTimeout(() => {
-          gameSummary();
-          setTimeout(() => {playAgainOverlay.style.display = 'flex'}, 2000);
+          if (version !== roundVersion) return;
+          playAgainOverlay.style.display = "flex";
         }, 2000);
-      } else {
-        return
-      }
-    }, 1000);
-  } 
-};
-luckyBoxImg1.addEventListener("click", () => {luckyDraw(luckyBoxImg1)}, {once: true});
-luckyBoxImg2.addEventListener("click", () => {luckyDraw(luckyBoxImg2)}, {once: true});
+      }, 2000);
+    } else if (
+      team1.luckyBoxOpened &&
+      team2.luckyBoxOpened &&
+      !summaryScheduled
+    ) {
+      summaryScheduled = true;
+      setTimeout(() => {
+        if (version !== roundVersion) return;
+        gameSummary();
+        setTimeout(() => {
+          if (version !== roundVersion) return;
+          playAgainOverlay.style.display = "flex";
+        }, 2000);
+      }, 2000);
+    }
+  }, 1000);
+}
+
+luckyBoxButton1.addEventListener("click", () => luckyDraw(team1));
+luckyBoxButton2.addEventListener("click", () => luckyDraw(team2));
+
+function gameSummarySolo() {
+  gameFinished = true;
+  victorySound.play();
+  imageSection1.innerHTML = "";
+  letterBox1.innerHTML = "";
+  checkBtn1.style.display = "none";
+  checkBtn1.disabled = true;
+  finalMessage.textContent = `Congratulations, ${team1Name.value}! Final score: ${team1.values.total}`;
+  announce(finalMessage.textContent);
+  document.querySelectorAll('.check-btn').forEach(btn => {
+    btn.style.display = "none";
+  });
+  playAgainOverlay.setAttribute("aria-hidden", "false");
+}
 
 // the game summary section
 function gameSummary() {
+  gameFinished = true;
   imageSection1.innerHTML = "";
   imageSection2.innerHTML = "";
   const img1 = document.createElement('img');
@@ -282,114 +427,127 @@ function gameSummary() {
   img2.src = "../assets/app-images/second-winner.jpg";
   img3.src = "../assets/app-images/handshake.png";
   victorySound.play();
+  playAgainOverlay.setAttribute("aria-hidden", "false");
   document.querySelectorAll('.check-btn').forEach(btn => btn.style.display = "none");
   document.querySelectorAll('.letter-box').forEach(box => {
     box.style.width = "100%";
     box.innerHTML = "";
   });
-  if (totalScoreValue1 > totalScoreValue2) {
+  if (team1.values.total > team2.values.total) {
     imageSection1.appendChild(img1);
-    letterBox1.innerHTML = `The first Winner: <span style="color: green">${team1Name.value}</span>`;
     imageSection2.appendChild(img2);
-    letterBox2.innerHTML = `The second Winner: <span style="color: green">${team2Name.value}</span>`;
-  } else if (totalScoreValue2 > totalScoreValue1) {
+    setWinnerMessage(letterBox1, "The first Winner", team1Name.value);
+    setWinnerMessage(letterBox2, "The second Winner", team2Name.value);
+    announce(`${team1Name.value} wins first place. ${team2Name.value} wins second place.`);
+  } else if (team2.values.total > team1.values.total) {
     imageSection1.appendChild(img2);
-    letterBox1.innerHTML = `The second Winner: <span style="color: green">${team1Name.value}</span>`;
     imageSection2.appendChild(img1);
-    letterBox2.innerHTML = `The first Winner: <span style="color: green">${team2Name.value}</span>`;
+    setWinnerMessage(letterBox1, "The second Winner", team1Name.value);
+    setWinnerMessage(letterBox2, "The first Winner", team2Name.value);
+    announce(`${team2Name.value} wins first place. ${team1Name.value} wins second place.`);
   } else {
     imageSection1.appendChild(img3);
     imageSection2.appendChild(img3.cloneNode(true));
     document.querySelectorAll('.letter-box').forEach(box => box.textContent = "It's a tie!");
+    announce("The game ended in a tie.");
   }
 }
 
-// The drag and drop functions
-const touchDrags = new Map();
+function setWinnerMessage(letterBox, prefix, name) {
+  letterBox.textContent = `${prefix}: `;
+  const nameElement = document.createElement("span");
+  nameElement.textContent = name;
+  nameElement.style.color = "green";
+  letterBox.appendChild(nameElement);
+}
 
-// --- DRAG START ---
-function startDrag(e) {
-  e.preventDefault();
-  const isTouch = e.type === 'touchstart';
-  const touches = isTouch ? e.changedTouches : [e];
-  for (const touch of touches) {
-    const clientX = isTouch ? touch.clientX : e.clientX;
-    const clientY = isTouch ? touch.clientY : e.clientY;
-    const id = isTouch ? touch.identifier : 'mouse';
-    const target = e.currentTarget;
-    const panelOrigin = target.parentNode;
-    const rect = target.getBoundingClientRect();
-    const offsetX = clientX - rect.left;
-    const offsetY = clientY - rect.top;
-    target.classList.add('dragging');
-    moveAt(clientX, clientY, target, offsetX, offsetY);
-    touchDrags.set(id, { bubble: target, offsetX, offsetY, panelOrigin});
-    if (isTouch) {
-      document.addEventListener('touchmove', onMove, { passive: false });
-      document.addEventListener('touchend', onDrop);
-    } else {
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onDrop);
-    }
+const pointerDrags = new Map();
+
+function startDrag(event) {
+  if (event.button !== undefined && event.button !== 0) return;
+
+  const letter = event.currentTarget;
+  const letterBox = letter.parentElement;
+  const rect = letter.getBoundingClientRect();
+
+  pointerDrags.set(event.pointerId, {
+    letter,
+    letterBox,
+    offsetX: event.clientX - rect.left,
+    offsetY: event.clientY - rect.top,
+    startX: event.clientX,
+    startY: event.clientY,
+    moved: false,
+  });
+
+  letter.setPointerCapture(event.pointerId);
+  document.addEventListener("pointermove", moveDrag);
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", cancelDrag);
+}
+
+function moveDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+
+  const distance = Math.hypot(
+    event.clientX - drag.startX,
+    event.clientY - drag.startY,
+  );
+
+  if (distance > 6) {
+    drag.moved = true;
+    drag.letter.classList.add("dragging");
+  }
+
+  if (!drag.moved) return;
+
+  drag.letter.style.left = `${event.clientX - drag.offsetX}px`;
+  drag.letter.style.top = `${event.clientY - drag.offsetY}px`;
+  event.preventDefault();
+}
+
+function finishDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+
+  if (drag.moved) {
+    insertLetterAtPoint(drag.letter, drag.letterBox, event.clientX);
+  }
+
+  cleanupDrag(event.pointerId, drag);
+  event.preventDefault();
+}
+
+function cancelDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (drag) cleanupDrag(event.pointerId, drag);
+}
+
+function cleanupDrag(pointerId, drag) {
+  drag.letter.classList.remove("dragging");
+  drag.letter.style.left = "";
+  drag.letter.style.top = "";
+  pointerDrags.delete(pointerId);
+
+  if (pointerDrags.size === 0) {
+    document.removeEventListener("pointermove", moveDrag);
+    document.removeEventListener("pointerup", finishDrag);
+    document.removeEventListener("pointercancel", cancelDrag);
   }
 }
 
-// --- DRAG MOVE ---
-function onMove(e) {
-  const isTouch = e.type === 'touchmove';
-  const touches = isTouch ? e.changedTouches : [e];
-  for (const touch of touches) {
-    const id = isTouch ? touch.identifier : 'mouse';
-    const dragData = touchDrags.get(id);
-    if (!dragData) continue;
-    moveAt(touch.clientX, touch.clientY, dragData.bubble, dragData.offsetX, dragData.offsetY);
-  }
-}
+function insertLetterAtPoint(letter, letterBox, clientX) {
+  const letters = Array.from(letterBox.children).filter(child => child !== letter);
+  const nextLetter = letters.find(candidate => {
+    const rect = candidate.getBoundingClientRect();
+    return clientX < rect.left + rect.width / 2;
+  });
 
-function moveAt(x, y, bubble, offsetX, offsetY) {
-  bubble.style.left = x - offsetX + 'px';
-  bubble.style.top = y - offsetY + 'px';
-}
-
-// --- DRAG DROP ---
-function onDrop(e) {
-  const isTouch = e.type === 'touchend';
-  const touches = isTouch ? e.changedTouches : [e];
-  document.body.style.cursor = '';
-  for (const touch of touches) {
-    const id = isTouch ? touch.identifier : 'mouse';
-    const dragData = touchDrags.get(id);
-    if (!dragData) continue;
-    const panelOrigin = dragData.panelOrigin;
-    const bubble = dragData.bubble;
-    const clientX = touch.clientX;
-    const clientY = touch.clientY;
-    const target = document.elementFromPoint(clientX, clientY);
-    
-    if (panelOrigin) {
-      bubble.classList.remove('dragging');
-      const all = Array.from(panelOrigin.children);
-      let inserted = false;
-      for (let b of all) {
-        const rect = b.getBoundingClientRect();
-        if (clientX < rect.left + rect.width / 2) {
-          panelOrigin.insertBefore(bubble, b);
-          inserted = true;
-          break;
-        }
-      }
-      if (!inserted) panelOrigin.appendChild(bubble);
-    } else {
-      bubble.classList.remove('dragging');
-      panelOrigin.appendChild(bubble);
-    }
-    touchDrags.delete(id);
-    if (touchDrags.size === 0) {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onDrop);
-      document.removeEventListener('touchmove', onMove);
-      document.removeEventListener('touchend', onDrop);
-    }
+  if (nextLetter) {
+    letterBox.insertBefore(letter, nextLetter);
+  } else {
+    letterBox.appendChild(letter);
   }
 }
 

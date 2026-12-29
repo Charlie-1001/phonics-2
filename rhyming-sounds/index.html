@@ -10,9 +10,16 @@
 <body>
   <div class="game-scene">
     <div class="header">
-      <h1>Rhyming Sounds</h1>
-      <select id="unitSelection"></select>
-      <button id="pictureWordToggleBtn">Words</button>
+      <div class="main-title">
+        <h1>Oxford Phonics World 2</h1>
+        <p>Rhyming Sounds</p>
+      </div>
+      <div class="header-controls">
+        <label class="unit-control" for="unitSelection">
+          <select id="unitSelection"></select>
+        </label>
+        <button id="pictureWordToggleBtn" aria-pressed="true">Words</button>
+      </div>
     </div>
 
     <div class="game-container">
@@ -24,7 +31,8 @@
         <!-- Team 1 -->
         <div class="teams">
           <div class="team-panels team1">
-            <input id="name1" class="team-names" type="text" value="Team1">
+            <label class="visually-hidden" for="name1">Team 1 name</label>
+            <input id="name1" class="team-names" type="text" value="Team1" maxlength="24">
             <div id="score1" class="score-boxes">0</div>
           </div>
 
@@ -34,7 +42,8 @@
         <!-- Team 2 -->
         <div class="teams">
           <div class="team-panels team2">
-            <input id="name2" class="team-names" type="text" value="Team2">
+            <label class="visually-hidden" for="name2">Team 2 name</label>
+            <input id="name2" class="team-names" type="text" value="Team2" maxlength="24">
             <div id="score2" class="score-boxes">0</div>
           </div>
 
@@ -45,8 +54,8 @@
   </div>
 
   <!-- The victory scene -->
-  <div class="victory-scene">
-    <h1 class="victory-text">VICTORY!</h1>
+  <div class="victory-scene" role="dialog" aria-modal="true" aria-labelledby="victoryTitle" aria-hidden="true">
+    <h1 class="victory-text" id="victoryTitle">VICTORY!</h1>
 
     <div class="victory-teams-container">
       <div id="firstWinner" class="victory-teams">
@@ -54,6 +63,8 @@
         <img id="firstMedal" src="./assets//medal-first.png" alt="first medal" />
         <h3 id="firstWinnerScore"></h3>
       </div>
+
+      <p class="visually-hidden" id="gameStatus" aria-live="polite"></p>
 
       <div class="trophy-box">
         <img src="./assets/trophy.png" alt="trophy" />

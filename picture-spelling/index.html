@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flashcards</title>
+    <title>Picture Spelling</title>
     <link rel="stylesheet" href="style.css">
   </head>
 
@@ -12,16 +12,20 @@
     <header>
       <div class="main-title">
         <h1>Oxford Phonics World 2</h1>
+        <p>Picture Spelling</p>
       </div>
-      <select class="select-box" id="unit-selection"></select>
+      <label class="unit-control" for="unit-selection">
+        <select class="select-box" id="unit-selection"></select>
+      </label>
     </header>
 
     <!-- The main section -->
     <main class="container">
       <!-- Team 1 -->
-      <section class="team">
+      <section class="team" id="teamPanel1">
         <div class="summary-panel">
-          <input type="text" class="team-name" id="team1Name" value="Team 1">
+          <label class="visually-hidden" for="team1Name">Team 1 name</label>
+          <input type="text" class="team-name" id="team1Name" value="Team 1" maxlength="24">
           <div class="score-panel">
             <div class="score-section">
               <h3>Summary</h3>
@@ -35,7 +39,9 @@
             <div class="lucky-box-section">
               <h3>Lucky Box</h3>
               <div class="lucky-box-container">
-                <img id="luckyBoxImg1" src="../assets/app-images/lucky-box-closed.png" alt="">
+                <button class="lucky-box-button" id="luckyBoxButton1" type="button" aria-label="Open Team 1 Lucky Box">
+                  <img id="luckyBoxImg1" src="../assets/app-images/lucky-box-closed.png" alt="Closed Lucky Box">
+                </button>
               </div>
             </div>
           </div>
@@ -44,15 +50,16 @@
         <div class="img-section" id="imageSection1"></div>
 
         <div class="input-section">
-          <div class="letter-box" id="letterBox1"></div>
+          <div class="letter-box" id="letterBox1" role="group" aria-label="Team 1 scrambled letters"></div>
           <button class="check-btn" id="checkBtn1">Check</button>
         </div>
       </section>
 
       <!-- Team 2 -->
-      <section class="team">
+      <section class="team" id="teamPanel2">
         <div class="summary-panel">
-          <input type="text" class="team-name" id="team2Name" value="Team 2">
+          <label class="visually-hidden" for="team2Name">Team 2 name</label>
+          <input type="text" class="team-name" id="team2Name" value="Team 2" maxlength="24">
           <div class="score-panel">
             <div class="score-section">
               <h3>Summary</h3>
@@ -66,7 +73,9 @@
             <div class="lucky-box-section">
               <h3>Lucky Box</h3>
               <div class="lucky-box-container">
-                <img id="luckyBoxImg2" src="../assets/app-images/lucky-box-closed.png" alt="">
+                <button class="lucky-box-button" id="luckyBoxButton2" type="button" aria-label="Open Team 2 Lucky Box">
+                  <img id="luckyBoxImg2" src="../assets/app-images/lucky-box-closed.png" alt="Closed Lucky Box">
+                </button>
               </div>
             </div>
           </div>
@@ -75,7 +84,7 @@
         <div class="img-section" id="imageSection2"></div>
 
         <div class="input-section">
-          <div class="letter-box" id="letterBox2"></div>
+          <div class="letter-box" id="letterBox2" role="group" aria-label="Team 2 scrambled letters"></div>
           <button class="check-btn" id="checkBtn2">Check</button>
         </div>
       </section>
@@ -83,11 +92,13 @@
     </main>
 
     <!-- Play again overlay -->
-     <div class="play-again-overlay">
+     <div class="play-again-overlay" role="dialog" aria-modal="true" aria-labelledby="finalMessage" aria-hidden="true">
       <div class="pop-up-container">
+        <p class="final-message" id="finalMessage" aria-live="polite"></p>
         <button id="playAgainBtn">Play Again</button>
       </div>
      </div>
+    <p class="visually-hidden" id="gameStatus" aria-live="polite"></p>
 
     <!-- The Javascript Section -->
     <script type="module" src="script.js"></script>

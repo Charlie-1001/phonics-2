@@ -1,29 +1,29 @@
 :root {
   /* Page */
-  --page-bg: #FFF9F0;
+  --page-bg: #eef1ff;
 
   /* Header */
-  --header-bg: #5562EA;
+  --header-bg: #3f51b5;
   --header-text: #FFFFFF;
 
   /* Teams */
-  --team1-bg: #DDF7D8;
-  --team2-bg: #DDEFFF;
+  --team1-bg: #edf1ff;
+  --team2-bg: #f3f5ff;
 
   /* Score */
-  --score-bg: #F6B93B;
+  --score-bg: #ffd54f;
 
   /* Cards */
   --card-front: #FFFFFF;
   --card-back: #6C6F7D;
 
   /* Feedback */
-  --correct: #42C96F;
-  --wrong: #F05A5A;
+  --correct: #42c96f;
+  --wrong: #f05a5a;
 
   /* Text */
   --text-dark: #303030;
-  --text-gold: #FEAF01;
+  --text-gold: #ffd54f;
   --text-green: #1E6F12;
   --text-blue: #022987;
   --text-purple: #300A74;
@@ -34,7 +34,7 @@
   --font-body: "Nunito", sans-serif;
 
   /* shadows */
-  --drop-shadow: 0 4px 4px rgba(0, 0, 0, 0.93); 
+  --drop-shadow: 0 6px 16px rgba(63, 81, 181, 0.18);
 }
 
 *, *::before, *::after {
@@ -45,6 +45,17 @@
 
 html {
   font-size: clamp(8px, 1.5vw, 16px);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 body {
@@ -64,7 +75,7 @@ body {
 }
 
 .header {
-  height: 3rem;
+  min-height: 4.5rem;
   width: 100%;
   display: flex;
   align-items: center;
@@ -72,29 +83,75 @@ body {
   color: var(--header-text);
   font-family: var(--font-body);
   box-shadow: var(--drop-shadow);
-  padding: 0 1rem;
-  gap: 1rem;
+  padding: 0.65rem clamp(1rem, 3vw, 2.5rem);
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.main-title {
+  flex: 1;
+  min-width: 0;
 }
 
 .header h1 {
-  flex: 1;
+  overflow: hidden;
+  font-size: clamp(1.05rem, 1.8vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-title p {
+  margin-top: 0.1rem;
+  color: #dfe4ff;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.unit-control {
+  width: clamp(14rem, 32vw, 22rem);
 }
 
 #unitSelection {
-  width: 40%;
-  height: 70%;
+  width: 100%;
+  min-height: 2.5rem;
   border-radius: 0.5rem;
   padding: 0 0.5rem;
   font-size: 1rem;
   outline: none;
+  border: 2px solid #b7c0ea;
+  background: #fff;
+  color: #29324a;
+  font-weight: 600;
 }
 
 #pictureWordToggleBtn {
-  height: 80%;
-  padding: 0 1rem;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
   border-radius: 0.5rem;
   cursor: pointer;
   font-size: 1rem;
+  font-weight: 700;
+  color: #29324a;
+  background: #fff;
+  border: 2px solid #b7c0ea;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+#pictureWordToggleBtn:hover,
+#pictureWordToggleBtn:focus-visible {
+  background: #dfe4ff;
+}
+
+#pictureWordToggleBtn:active {
+  transform: translateY(1px);
 }
 
 .game-container {
@@ -119,6 +176,7 @@ body {
   color: var(--header-text);
   box-shadow: var(--drop-shadow);
   cursor: pointer;
+  box-shadow: 0 4px 10px rgba(63, 81, 181, 0.24);
 }
 
 .team-group {
@@ -137,6 +195,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
 
 .team-panels {
@@ -148,7 +207,8 @@ body {
   justify-content: center;
   box-shadow: var(--drop-shadow);
   gap: 0.5rem;
-  padding: 1rem
+  padding: 1rem;
+  border: 2px solid #b7c0ea;
 }
 
 .team-names {
@@ -181,6 +241,7 @@ body {
   grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
   padding: 0.5rem;
+  border: 2px solid #b7c0ea;
 }
 
 .team1 {
@@ -199,12 +260,18 @@ body {
   border-radius: 18px;
   overflow: hidden;
   cursor: pointer;
+  box-shadow: 0 3px 8px rgba(63, 81, 181, 0.16);
 
   transition:
     transform .35s ease,
     opacity .35s ease,
     border-color .25s ease,
     box-shadow .25s ease;
+}
+
+.card-box:focus-visible {
+  outline: 4px solid #ffd84d;
+  outline-offset: 3px;
 }
 
 .card-box img {
@@ -380,4 +447,61 @@ body {
 
 #playAgainBtn:hover {
   scale: 1.1 1;
+}
+
+@media (max-width: 720px) {
+  .header {
+    height: auto;
+    min-height: 7.5rem;
+    flex-wrap: wrap;
+  }
+
+  .main-title {
+    flex-basis: 100%;
+  }
+
+  .header-controls {
+    width: 100%;
+  }
+
+  .unit-control {
+    flex: 1;
+  }
+
+  #pictureWordToggleBtn {
+    flex: 0 0 auto;
+  }
+
+  .team-group {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .teams {
+    width: 100%;
+    min-height: 32rem;
+  }
+
+  .card-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .victory-teams-container {
+    width: 92%;
+    height: auto;
+    flex-direction: column;
+  }
+
+  .victory-teams {
+    width: min(100%, 22rem);
+    min-height: 14rem;
+  }
+
+  .trophy-box {
+    height: 7rem;
+  }
+
+  .announcement-box {
+    width: 92%;
+  }
 }

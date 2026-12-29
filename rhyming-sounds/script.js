@@ -15,6 +15,9 @@ const announcementText = document.getElementById('announcementText');
 const playAgainBtn = document.getElementById('playAgainBtn');
 const doneBtn = document.getElementById('doneBtn');
 const pictureWordToggleBtn = document.getElementById('pictureWordToggleBtn');
+const gameStatus = document.getElementById('gameStatus');
+const gameScene = document.querySelector('.game-scene');
+const victoryScene = document.querySelector('.victory-scene');
 
 // import and modify data to include the review units after two units
 import { data } from "./data.js";
@@ -65,18 +68,56 @@ function playSound(sound) {
 }
 
 // TEAM STATES
+let roundVersion = 0;
+
+function announce(message) {
+  gameStatus.textContent = "";
+  requestAnimationFrame(() => {
+    gameStatus.textContent = message;
+  });
+}
+
+function createTeamState(teamNumber, nameInput, scoreElement, cardPanel) {
+  return {
+    teamNumber,
+    nameInput,
+    scoreElement,
+    cardPanel,
+    selectedCard: null,
+    score: 0,
+    hiddenCards: 0,
+    inputLocked: false,
+  };
+}
+
 const teamState = {
-  1: {
-    selectedCard: null,
-    score: 0,
-    hiddenCards: 0,
-  },
-  2: {
-    selectedCard: null,
-    score: 0,
-    hiddenCards: 0,
-  },
+  1: createTeamState(1, teamName1, score1, cardPanel1),
+  2: createTeamState(2, teamName2, score2, cardPanel2),
 };
+
+function resetTeamState(team) {
+  team.selectedCard = null;
+  team.score = 0;
+  team.hiddenCards = 0;
+  team.inputLocked = false;
+  team.scoreElement.textContent = "0";
+  team.cardPanel.replaceChildren();
+}
+
+function resetRoundState() {
+  roundVersion += 1;
+  resetTeamState(teamState[1]);
+  resetTeamState(teamState[2]);
+  showHidePicture();
+}
+
+function resetToUnit(unit) {
+  resetRoundState();
+  wordPairs1 = getRoundCards(unit);
+  wordPairs2 = getRoundCards(unit);
+  populateCards(wordPairs1, 1);
+  populateCards(wordPairs2, 2);
+}
 
 // Populating the unit selections
 units.forEach(unit => {
@@ -87,10 +128,10 @@ units.forEach(unit => {
 })
 
 unitSelect.addEventListener('change', (e) => {
-  const wordPairs1 = getRandomWords(units[e.target.value].wordList);
-  const wordPairs2 = getRandomWords(units[e.target.value].wordList);
-  populateCards(wordPairs1, 1);
-  populateCards(wordPairs2, 2);
+  const selectedUnit = units[Number(e.target.value)];
+  if (!selectedUnit) return;
+
+  resetToUnit(selectedUnit);
 })
 
 // The pictuer/word toggle button
@@ -99,6 +140,7 @@ let showPicture = true;
 pictureWordToggleBtn.addEventListener('click', () => {
   showPicture = !showPicture;
   pictureWordToggleBtn.textContent = showPicture ? 'Words' : 'Pictures';
+  pictureWordToggleBtn.setAttribute("aria-pressed", String(showPicture));
   document.querySelectorAll('.card-box').forEach(cardBox => {
     cardBox.classList.toggle('toggleShow');
   })
@@ -130,7 +172,7 @@ function getRandomWords(unit) {
   const selectedWords = [];
   const shuffledGroups = groups.map(group => ({
     ...group,
-    rhymingWords: shuffle(group.rhymingWords)
+    rhymingWords: shuffle(group.rhymingWords),
   }));
 
   while (selectedWords.length < numOfCards) {
@@ -138,9 +180,10 @@ function getRandomWords(unit) {
 
     for (const group of shuffle(shuffledGroups)) {
       if (group.rhymingWords.length >= 2) {
+        const ending = group.ending;
         selectedWords.push(
-          group.rhymingWords.pop(),
-          group.rhymingWords.pop()
+          { ...group.rhymingWords.pop(), ending },
+          { ...group.rhymingWords.pop(), ending },
         );
 
         added = true;
@@ -157,37 +200,58 @@ function getRandomWords(unit) {
   return shuffle(selectedWords);
 }
 
-const wordPairs1 = getRandomWords(units[unitSelect.value].wordList);
-const wordPairs2 = getRandomWords(units[unitSelect.value].wordList);
+function getRoundCards(unit) {
+  const cards = getRandomWords(unit.wordList);
+  return cards.length === numOfCards ? cards : [];
+}
+
+let wordPairs1 = getRoundCards(units[Number(unitSelect.value)]);
+let wordPairs2 = getRoundCards(units[Number(unitSelect.value)]);
 
 // CREATE CARDS
 function populateCards(cards, team) {
 
   const panel = team === 1 ? cardPanel1 : cardPanel2;
 
-  panel.innerHTML = "";
+  panel.replaceChildren();
+
+  if (cards.length === 0) {
+    const message = document.createElement("p");
+    message.className = "empty-state";
+    message.textContent = "This unit does not have enough rhyme pairs.";
+    panel.appendChild(message);
+    return;
+  }
 
   cards.forEach(card => {
 
     const cardBox = document.createElement("div");
     cardBox.className = "card-box";
-    cardBox.classList.remove('hidden');
-
     const cardImage = document.createElement("img");
     cardImage.src = card.imageUrl;
+    cardImage.alt = `Picture for ${card.word}`;
 
     const cardText = document.createElement('h1');
     cardText.textContent = card.word;
+    cardBox.tabIndex = 0;
+    cardBox.setAttribute("role", "button");
+    cardBox.setAttribute("aria-label", `Rhyme card ${card.word}`);
 
     cardBox.appendChild(cardImage);
     cardBox.appendChild(cardText);
 
     // Store useful information
     cardBox.dataset.word = card.word;
-    cardBox.dataset.rhyme = card.word.slice(-2);
+    cardBox.dataset.rhyme = card.ending;
     cardBox.dataset.team = team;
+    cardBox.dataset.round = String(roundVersion);
 
     cardBox.addEventListener("click", handleCardClick);
+    cardBox.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      cardBox.click();
+    });
 
     panel.appendChild(cardBox);
 
@@ -201,18 +265,22 @@ populateCards(wordPairs2, 2);
 
 // CARD CLICK
 function handleCardClick(e) {
-  playSound('select');
-
   const card = e.currentTarget;
 
   // Ignore hidden or matched cards
   if (
     card.classList.contains("matched") ||
-    card.classList.contains("hidden")
+    card.classList.contains("hidden") ||
+    card.dataset.round !== String(roundVersion)
   ) return;
 
   const team = Number(card.dataset.team);
   const state = teamState[team];
+
+  if (state.inputLocked) return;
+  if (card.dataset.team !== String(team)) return;
+
+  playSound('select');
 
   // Ignore clicking the same card twice
   if (state.selectedCard === card) return;
@@ -222,12 +290,14 @@ function handleCardClick(e) {
 
     state.selectedCard = card;
     card.classList.add("selected");
+    announce(`${card.dataset.word} selected.`);
 
     return;
   }
 
   // Second Card
   card.classList.add("selected");
+  state.inputLocked = true;
 
   checkMatch(state.selectedCard, card, team);
 
@@ -237,12 +307,15 @@ function handleCardClick(e) {
 
 // CHECK MATCH
 function checkMatch(card1, card2, team) {
+  const version = roundVersion;
+  const state = teamState[team];
 
   const isMatch =
     card1.dataset.rhyme === card2.dataset.rhyme;
 
   if (isMatch) {
     playSound('correct');
+    announce(`${card1.dataset.word} and ${card2.dataset.word} rhyme.`);
 
     // Remove yellow border
     card1.classList.remove("selected");
@@ -257,21 +330,35 @@ function checkMatch(card1, card2, team) {
 
     // Shrink then disappear
     setTimeout(() => {
+      if (version !== roundVersion) return;
       card1.classList.add("hidden");
       card2.classList.add("hidden");
+      state.inputLocked = false;
     }, 500);
 
     // regenerate the cards
     if (teamState[team].hiddenCards >= numOfCards) {
       setTimeout(() => {
-        team === 1 ? populateCards(wordPairs1, 1) : populateCards(wordPairs2, 2);
+        if (version !== roundVersion) return;
+        const selectedUnit = units[Number(unitSelect.value)];
+        if (!selectedUnit) return;
+        const nextCards = getRoundCards(selectedUnit);
+        if (team === 1) {
+          wordPairs1 = nextCards;
+          populateCards(wordPairs1, 1);
+        } else {
+          wordPairs2 = nextCards;
+          populateCards(wordPairs2, 2);
+        }
         teamState[team].hiddenCards = 0;
+        state.inputLocked = false;
       }, 1000)
     }
   }
 
   else {
     playSound('incorrect');
+    announce(`${card1.dataset.word} and ${card2.dataset.word} do not rhyme.`);
 
     // minus scores
     updateScore(team, false);
@@ -285,9 +372,11 @@ function checkMatch(card1, card2, team) {
     card2.classList.add("wrong");
 
     setTimeout(() => {
+      if (version !== roundVersion) return;
 
       card1.classList.remove("wrong");
       card2.classList.remove("wrong");
+      state.inputLocked = false;
 
     }, 1000);
 
@@ -297,57 +386,61 @@ function checkMatch(card1, card2, team) {
 
 // SCORE
 function updateScore(team, state) {
-
-  teamState[team].score = state ? teamState[team].score + 1 : teamState[team].score - 1;
-
-  if (team === 1) {
-    score1.textContent = teamState[1].score;
-  }
-  else {
-    score2.textContent = teamState[2].score;
-  }
-
+  const teamData = teamState[team];
+  teamData.score = state
+    ? teamData.score + 1
+    : Math.max(0, teamData.score - 1);
+  teamData.scoreElement.textContent = teamData.score;
 }
 
 // determine the winners
 function determineWinners() {
-  const score1 = teamState[1].score;
-  const score2 = teamState[2].score;
+  const score1Value = teamState[1].score;
+  const score2Value = teamState[2].score;
+  const team1Name = teamName1.value.trim() || "Team 1";
+  const team2Name = teamName2.value.trim() || "Team 2";
+
+  firstMedal.src = './assets/medal-first.png';
+  secondMedal.src = './assets/medal-second.png';
+  announcementText.textContent = "You both did an amazing job! 🤓🎉";
 
   // a tie condition
-  if (score1 !== 0 && score2 !== 0 && score1 === score2) {
-    firstWinnerName.textContent = teamName1.value;
-    firstWinnerScore.textContent = score1;
-    secondWinnerName.textContent = teamName2.value;
-    secondMedal.src = './assets/medal-first.png';
-    secondWinnerScore.textContent = score2;
-    return;
-  }
-
-  // not attempting condition
-  if (score1 === 0 && score2 === 0) {
-    firstWinnerName.textContent = teamName1.value;
-    firstMedal.src = './assets/medal-placeholder.png';
-    firstWinnerScore.textContent = score1;
-    secondWinnerName.textContent = teamName2.value;
+  if (score1Value === score2Value) {
+    firstWinnerName.textContent = team1Name;
+    firstWinnerScore.textContent = score1Value;
+    secondWinnerName.textContent = team2Name;
+    secondWinnerScore.textContent = score2Value;
+    firstMedal.src = './assets/medal-first.png';
     secondMedal.src = './assets/medal-placeholder.png';
-    secondWinnerScore.textContent = score2;
-    announcementText.textContent = "Never giveup! Let's try one more time! 🚀💪"
+    announcementText.textContent =
+      score1Value === 0
+        ? "You both tried! Let's try one more time! 🚀💪"
+        : "It's a tie! You both did an amazing job! 🤝🎉";
+    firstWinnerScore.setAttribute("aria-label", `${team1Name} score ${score1Value}`);
+    secondWinnerScore.setAttribute("aria-label", `${team2Name} score ${score2Value}`);
     return;
   }
 
-  const firstTeam = score1 > score2 ? 1 : 2;
+  const firstTeam = score1Value > score2Value ? 1 : 2;
   const secondTeam = firstTeam === 1 ? 2 : 1;
 
   firstWinnerName.textContent =
-    firstTeam === 1 ? teamName1.value : teamName2.value;
+    firstTeam === 1 ? team1Name : team2Name;
   firstWinnerScore.textContent =
-    firstTeam === 1 ? score1 : score2;
+    firstTeam === 1 ? score1Value : score2Value;
 
   secondWinnerName.textContent =
-    secondTeam === 1 ? teamName1.value : teamName2.value;
+    secondTeam === 1 ? team1Name : team2Name;
   secondWinnerScore.textContent =
-    secondTeam === 1 ? score1 : score2;
+    secondTeam === 1 ? score1Value : score2Value;
+  firstWinnerScore.setAttribute(
+    "aria-label",
+    `${firstTeam === 1 ? team1Name : team2Name} score ${firstTeam === 1 ? score1Value : score2Value}`,
+  );
+  secondWinnerScore.setAttribute(
+    "aria-label",
+    `${secondTeam === 1 ? team1Name : team2Name} score ${secondTeam === 1 ? score1Value : score2Value}`,
+  );
 }
 
 // done button function
@@ -355,10 +448,18 @@ doneBtn.addEventListener('click', () => {
   playSound('victory');
   determineWinners();
 
-  document.querySelector('.game-scene').style.display = "none";
-  document.querySelector('.victory-scene').style.display = "flex";
+  gameScene.style.display = "none";
+  victoryScene.style.display = "flex";
+  victoryScene.setAttribute("aria-hidden", "false");
+  playAgainBtn.focus();
 })
 
 playAgainBtn.addEventListener('click', () => {
-  location.reload();
+  victoryScene.style.display = "none";
+  victoryScene.setAttribute("aria-hidden", "true");
+  gameScene.style.display = "";
+  resetRoundState();
+  const selectedUnit = units[Number(unitSelect.value)];
+  if (selectedUnit) resetToUnit(selectedUnit);
+  announce("New game started.");
 })

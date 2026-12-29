@@ -1,3 +1,4 @@
+// Word groups for this game; word and image records live in ../data/data.js.
 export const data1 = [
   {
     unit: "1",
@@ -6,28 +7,28 @@ export const data1 = [
       {
         id: "a",
         words: [
-          { word: "cat", imageUrl: "../assets/images/cat.png" },
-          { word: "yak", imageUrl: "../assets/images/yak.png" },
-          { word: "ant", imageUrl: "../assets/images/ant.png" },
-          { word: "ax", imageUrl: "../assets/images/ax.png" }
+          "cat",
+          "yak",
+          "ant",
+          "ax"
         ]
       },
       {
         id: "am",
         words: [
-          { word: "ram", imageUrl: "../assets/images/ram.png" },
-          { word: "jam", imageUrl: "../assets/images/jam.png" },
-          { word: "yam", imageUrl: "../assets/images/yam.png" },
-          { word: "dam", imageUrl: "../assets/images/dam.png" }
+          "ram",
+          "jam",
+          "yam",
+          "dam"
         ]
       },
       {
         id: "an",
         words: [
-          { word: "fan", imageUrl: "../assets/images/fan.png" },
-          { word: "man", imageUrl: "../assets/images/man.png" },
-          { word: "pan", imageUrl: "../assets/images/pan.png" },
-          { word: "can", imageUrl: "../assets/images/can.png" }
+          "fan",
+          "man",
+          "pan",
+          "can"
         ]
       }
     ]
@@ -40,28 +41,28 @@ export const data1 = [
       {
         id: "ad-ag",
         words: [
-          { word: "dad", imageUrl: "../assets/images/dad.png" },
-          { word: "pad", imageUrl: "../assets/images/pad.png" },
-          { word: "bag", imageUrl: "../assets/images/bag.png" },
-          { word: "rag", imageUrl: "../assets/images/rag.png" }
+          "dad",
+          "pad",
+          "bag",
+          "rag"
         ]
       },
       {
         id: "ap",
         words: [
-          { word: "cap", imageUrl: "../assets/images/cap.png" },
-          { word: "map", imageUrl: "../assets/images/map.png" },
-          { word: "nap", imageUrl: "../assets/images/nap.png" },
-          { word: "tap", imageUrl: "../assets/images/tap.png" }
+          "cap",
+          "map",
+          "nap",
+          "tap"
         ]
       },
       {
         id: "at",
         words: [
-          { word: "bat", imageUrl: "../assets/images/bat.png" },
-          { word: "rat", imageUrl: "../assets/images/rat.png" },
-          { word: "hat", imageUrl: "../assets/images/hat.png" },
-          { word: "mat", imageUrl: "../assets/images/mat.png" }
+          "bat",
+          "rat",
+          "hat",
+          "mat"
         ]
       }
     ]
@@ -74,28 +75,28 @@ export const data1 = [
       {
         id: "e",
         words: [
-          { word: "web", imageUrl: "../assets/images/web.png" },
-          { word: "egg", imageUrl: "../assets/images/egg.png" },
-          { word: "vet", imageUrl: "../assets/images/vet.png" },
-          { word: "ten", imageUrl: "../assets/images/ten.png" },
+          "web",
+          "egg",
+          "vet",
+          "ten",
         ]
       },
       {
         id: "et",
         words: [
-          { word: "jet", imageUrl: "../assets/images/jet.png" },
-          { word: "net", imageUrl: "../assets/images/net.png" },
-          { word: "wet", imageUrl: "../assets/images/wet.png" },
-          { word: "pet", imageUrl: "../assets/images/pet.png" }
+          "jet",
+          "net",
+          "wet",
+          "pet"
         ]
       },
       {
         id: "en-ed",
         words: [
-          { word: "hen", imageUrl: "../assets/images/hen.png" },
-          { word: "pen", imageUrl: "../assets/images/pen.png" },
-          { word: "red", imageUrl: "../assets/images/red.png" },
-          { word: "bed", imageUrl: "../assets/images/bed.png" },
+          "hen",
+          "pen",
+          "red",
+          "bed",
         ]
       },
     ]
@@ -108,28 +109,28 @@ export const data1 = [
       {
         id: "i",
         words: [
-          { word: "hip", imageUrl: "../assets/images/hip.png" },
-          { word: "ink", imageUrl: "../assets/images/ink.png" },
-          { word: "zip", imageUrl: "../assets/images/zip.png" },
-          { word: "in", imageUrl: "../assets/images/in.png" }
+          "hip",
+          "ink",
+          "zip",
+          "in"
         ]
       },
       {
         id: "ip",
         words: [
-          { word: "lip", imageUrl: "../assets/images/lip.png" },
-          { word: "tip", imageUrl: "../assets/images/tip.png" },
-          { word: "sip", imageUrl: "../assets/images/sip.png" },
-          { word: "rip", imageUrl: "../assets/images/rip.png" }
+          "lip",
+          "tip",
+          "sip",
+          "rip"
         ]
       },
       {
         id: "ib-id",
         words: [
-          { word: "bib", imageUrl: "../assets/images/bib.png" },
-          { word: "rib", imageUrl: "../assets/images/rib.png" },
-          { word: "kid", imageUrl: "../assets/images/kid.png" },
-          { word: "lid", imageUrl: "../assets/images/lid.png" }
+          "bib",
+          "rib",
+          "kid",
+          "lid"
         ]
       },
     ]
@@ -142,28 +143,28 @@ export const data1 = [
       {
         id: "in",
         words: [
-          { word: "pin", imageUrl: "../assets/images/pin.png" },
-          { word: "fin", imageUrl: "../assets/images/fin.png" },
-          { word: "bin", imageUrl: "../assets/images/bin.png" },
-          { word: "win", imageUrl: "../assets/images/win.png" }
+          "pin",
+          "fin",
+          "bin",
+          "win"
         ]
       },
       {
         id: "ig",
         words: [
-          { word: "fig", imageUrl: "../assets/images/fig.png" },
-          { word: "wig", imageUrl: "../assets/images/wig.png" },
-          { word: "big", imageUrl: "../assets/images/big.png" },
-          { word: "dig", imageUrl: "../assets/images/dig.png" }
+          "fig",
+          "wig",
+          "big",
+          "dig"
         ]
       },
       {
         id: "it-ix",
         words: [
-          { word: "pit", imageUrl: "../assets/images/pit.png" },
-          { word: "hit", imageUrl: "../assets/images/hit.png" },
-          { word: "six", imageUrl: "../assets/images/six.png" },
-          { word: "mix", imageUrl: "../assets/images/mix.png" },
+          "pit",
+          "hit",
+          "six",
+          "mix",
         ]
       },
     ]
@@ -176,28 +177,28 @@ export const data1 = [
       {
         id: "o",
         words: [
-          { word: "fox", imageUrl: "../assets/images/fox.png" },
-          { word: "log", imageUrl: "../assets/images/log.png" },
-          { word: "ox", imageUrl: "../assets/images/ox.png" },
-          { word: "rod", imageUrl: "../assets/images/rod.png" }
+          "fox",
+          "log",
+          "ox",
+          "rod"
         ]
       },
       {
         id: "ot",
         words: [
-          { word: "pot", imageUrl: "../assets/images/pot.png" },
-          { word: "hot", imageUrl: "../assets/images/hot.png" },
-          { word: "cot", imageUrl: "../assets/images/cot.png" },
-          { word: "dot", imageUrl: "../assets/images/dot.png" }
+          "pot",
+          "hot",
+          "cot",
+          "dot"
         ]
       },
       {
         id: "op",
         words: [
-          { word: "top", imageUrl: "../assets/images/top.png" },
-          { word: "mop", imageUrl: "../assets/images/mop.png" },
-          { word: "hop", imageUrl: "../assets/images/hop.png" },
-          { word: "pop", imageUrl: "../assets/images/pop.png" }
+          "top",
+          "mop",
+          "hop",
+          "pop"
         ]
       }
     ]
@@ -210,27 +211,27 @@ export const data1 = [
       {
         id: "u",
         words: [
-          { word: "sun", imageUrl: "../assets/images/sun.png" },
-          { word: "up", imageUrl: "../assets/images/up.png" },
-          { word: "jug", imageUrl: "../assets/images/jug.png" },
-          { word: "hug", imageUrl: "../assets/images/hug.png" },
+          "sun",
+          "up",
+          "jug",
+          "hug",
         ]
       },
       {
         id: "ug",
         words: [
-          { word: "bug", imageUrl: "../assets/images/bug.png" },
-          { word: "rug", imageUrl: "../assets/images/rug.png" },
-          { word: "mug", imageUrl: "../assets/images/mug.png" }
+          "bug",
+          "rug",
+          "mug"
         ]
       },
       {
         id: "ud-up",
         words: [
-          { word: "bud", imageUrl: "../assets/images/bud.png" },
-          { word: "mud", imageUrl: "../assets/images/mud.png" },
-          { word: "pup", imageUrl: "../assets/images/pup.png" },
-          { word: "cup", imageUrl: "../assets/images/cup.png" },
+          "bud",
+          "mud",
+          "pup",
+          "cup",
         ]
       },
     ]
@@ -243,26 +244,26 @@ export const data1 = [
       {
         id: "ut",
         words: [
-          { word: "nut", imageUrl: "../assets/images/nut.png" },
-          { word: "hut", imageUrl: "../assets/images/hut.png" },
-          { word: "cut", imageUrl: "../assets/images/cut.png" }
+          "nut",
+          "hut",
+          "cut"
         ]
       },
       {
         id: "ub-um",
         words: [
-          { word: "cub", imageUrl: "../assets/images/cub.png" },
-          { word: "tub", imageUrl: "../assets/images/tub.png" },
-          { word: "gum", imageUrl: "../assets/images/gum.png" },
-          { word: "hum", imageUrl: "../assets/images/hum.png" },
+          "cub",
+          "tub",
+          "gum",
+          "hum",
         ]
       },
       {
         id: "un",
         words: [
-          { word: "bun", imageUrl: "../assets/images/bun.png" },
-          { word: "run", imageUrl: "../assets/images/run.png" },
-          { word: "fun", imageUrl: "../assets/images/fun.png" }
+          "bun",
+          "run",
+          "fun"
         ]
       }
     ]

@@ -12,8 +12,11 @@
     <header>
       <div class="main-title">
         <h1>Oxford Phonics World 2</h1>
+        <p>Sound Spelling</p>
       </div>
-      <select class="select-box" id="unit-selection"></select>
+      <label class="unit-control" for="unit-selection">
+        <select class="select-box" id="unit-selection"></select>
+      </label>
     </header>
 
     <!-- The game container -->
@@ -21,39 +24,64 @@
       <!-- Team 1 -->
       <section class="team" id="team1">
         <div class="team-header">
-          <input type="text" class="team-name" id="teamName1" value="Team-1"></input>
+          <label class="visually-hidden" for="teamName1">Team 1 name</label>
+          <input type="text" class="team-name" id="teamName1" value="Team-1" maxlength="24">
           <div class="score">Score: <span id="score1">0</span></div>
         </div>      
         <div class="check-panel">
-          <img class="check-btn" id="correctBtn1" src="../assets/app-images/correct-btn.png">
-          <img class="done-btn" src="../assets/app-images/done-btn.png">
-          <img class="check-btn" id="wrongBtn1" src="../assets/app-images/incorrect-btn.png">
+          <button class="check-btn" id="correctBtn1" type="button" aria-label="Mark Team 1 answer correct">
+            <img src="../assets/app-images/correct-btn.png" alt="">
+            <span>Correct</span>
+          </button>
+          <button class="done-btn" type="button" aria-label="Finish Team 1 and show summary">
+            <img src="../assets/app-images/done-btn.png" alt="">
+            <span>Done</span>
+          </button>
+          <button class="check-btn" id="wrongBtn1" type="button" aria-label="Mark Team 1 answer incorrect">
+            <img src="../assets/app-images/incorrect-btn.png" alt="">
+            <span>Incorrect</span>
+          </button>
         </div>      
-        <div class="dropzone" id="dropzone1"></div> <!-- The drop zone -->
-        <div class="letter-panel" id="letterPanel1"></div> <!-- The letter panel -->
+        <div class="dropzone" id="dropzone1" role="group" aria-label="Team 1 drop zone"></div>
+        <div class="letter-panel" id="letterPanel1" role="group" aria-label="Team 1 spelling letters"></div>
       </section>
       
       <!-- Team 2 -->
       <section class="team" id="team2">
         <div class="team-header">
-          <input type="text" class="team-name" id="teamName2" value="Team-2"></input>
+          <label class="visually-hidden" for="teamName2">Team 2 name</label>
+          <input type="text" class="team-name" id="teamName2" value="Team-2" maxlength="24">
           <div class="score">Score: <span id="score2">0</span></div>
         </div>
         <div class="check-panel">
-          <img class="check-btn" id="correctBtn2" src="../assets/app-images/correct-btn.png">
-          <img class="done-btn" src="../assets/app-images/done-btn.png">
-          <img class="check-btn" id="wrongBtn2" src="../assets/app-images/incorrect-btn.png">
+          <button class="check-btn" id="correctBtn2" type="button" aria-label="Mark Team 2 answer correct">
+            <img src="../assets/app-images/correct-btn.png" alt="">
+            <span>Correct</span>
+          </button>
+          <button class="done-btn" type="button" aria-label="Finish Team 2 and show summary">
+            <img src="../assets/app-images/done-btn.png" alt="">
+            <span>Done</span>
+          </button>
+          <button class="check-btn" id="wrongBtn2" type="button" aria-label="Mark Team 2 answer incorrect">
+            <img src="../assets/app-images/incorrect-btn.png" alt="">
+            <span>Incorrect</span>
+          </button>
         </div>
-        <div class="dropzone" id="dropzone2"></div> <!-- The drop zone -->
-        <div class="letter-panel" id="letterPanel2"></div> <!-- The letter panel -->
+        <div class="dropzone" id="dropzone2" role="group" aria-label="Team 2 drop zone"></div>
+        <div class="letter-panel" id="letterPanel2" role="group" aria-label="Team 2 spelling letters"></div>
       </section>
     </main>
 
     <!-- The summary panel -->
     <div class="summary-panel">
-      <h2>Winners</h2>
-      <div id="summaryAnimation"></div>
-      <div class="summary-team" id="summaryTeam"></div>
+      <div class="summary-card" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+        <h2 id="summaryTitle">Winners</h2>
+        <div id="summaryAnimation"></div>
+        <div class="summary-details">
+          <div class="summary-team" id="summaryTeam"></div>
+          <button id="playAgainBtn" type="button">Play Again</button>
+        </div>
+      </div>
     </div>
 
     <!-- Javascript section -->
