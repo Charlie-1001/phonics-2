@@ -239,6 +239,7 @@ header {
   padding: 0.3rem;
   box-shadow: 0 3px 7px rgba(63, 81, 181, 0.28);
   transition: transform 120ms ease, box-shadow 120ms ease;
+  touch-action: none;
 }
 
 .bubble:hover,
@@ -356,15 +357,16 @@ header {
 #summaryAnimation {
   display: grid;
   place-items: center;
-  flex: 0 0 clamp(4.5rem, 14vh, 6.5rem);
-  width: 100%;
+  flex: 0 0 auto;
+  width: 50%;
   min-height: 0;
-  height: clamp(4.5rem, 14vh, 6.5rem);
+  height: auto;
 }
 
 .animation-gif {
+  display: block;
   width: auto;
-  height: 100%;
+  height: auto;
   max-width: 100%;
   object-fit: contain;
   border: 2px solid #d5daf2;
@@ -504,10 +506,5 @@ header {
     width: min(94%, 28rem);
     min-height: 0;
     padding: 1.25rem 1.5rem 1.75rem;
-  }
-
-  #summaryAnimation {
-    flex-basis: clamp(4.5rem, 14vh, 6.5rem);
-    height: clamp(4.5rem, 14vh, 6.5rem);
   }
 }

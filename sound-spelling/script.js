@@ -72,6 +72,9 @@ function resetGame({ preserveNames = true } = {}) {
   document.removeEventListener("pointermove", moveDrag);
   document.removeEventListener("pointerup", finishDrag);
   document.removeEventListener("pointercancel", cancelDrag);
+  document.removeEventListener("touchmove", moveTouch);
+  document.removeEventListener("touchend", finishTouch);
+  document.removeEventListener("touchcancel", cancelTouch);
   document.querySelectorAll(".dropzone-ready, .dropzone-target").forEach(dropzone => {
     dropzone.classList.remove("dropzone-ready", "dropzone-target");
   });
@@ -124,7 +127,11 @@ function createBubbleElement(word, teamId, unit) {
 }
 
 function bindBubbleInteractions(bubble) {
-  bubble.addEventListener("pointerdown", startDrag);
+  if (window.PointerEvent) {
+    bubble.addEventListener("pointerdown", startDrag);
+  } else {
+    bubble.addEventListener("touchstart", startTouch, { passive: false });
+  }
   bubble.addEventListener("keydown", event => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
@@ -184,6 +191,26 @@ function startDrag(event) {
   if (event.button !== undefined && event.button !== 0) return;
 
   const source = event.currentTarget;
+  beginDrag(source, event.pointerId, event.clientX, event.clientY);
+  source.setPointerCapture?.(event.pointerId);
+  document.addEventListener("pointermove", moveDrag);
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", cancelDrag);
+  event.preventDefault();
+}
+
+function startTouch(event) {
+  const touch = event.changedTouches[0];
+  if (!touch) return;
+
+  beginDrag(event.currentTarget, touch.identifier, touch.clientX, touch.clientY);
+  event.preventDefault();
+  document.addEventListener("touchmove", moveTouch, { passive: false });
+  document.addEventListener("touchend", finishTouch, { passive: false });
+  document.addEventListener("touchcancel", cancelTouch, { passive: false });
+}
+
+function beginDrag(source, pointerId, clientX, clientY) {
   const sourceTeam = teams.find(team =>
     team.letterPanel.contains(source) || team.dropzone.contains(source),
   );
@@ -198,38 +225,78 @@ function startDrag(event) {
   bubble.dataset.team = sourceTeam.id;
   bubble.classList.add("dragging");
   bubble.style.pointerEvents = "none";
-  bubble.style.left = `${event.clientX - rect.left}px`;
-  bubble.style.top = `${event.clientY - rect.top}px`;
+  bubble.style.left = `${clientX - rect.left}px`;
+  bubble.style.top = `${clientY - rect.top}px`;
 
   if (source.closest(".letter-panel")) {
     document.body.appendChild(bubble);
   }
 
-  bubble.setPointerCapture?.(event.pointerId);
-  pointerDrags.set(event.pointerId, {
+  pointerDrags.set(pointerId, {
     bubble,
     source,
     sourceTeam,
     dragVersion,
-    offsetX: event.clientX - rect.left,
-    offsetY: event.clientY - rect.top,
+    offsetX: clientX - rect.left,
+    offsetY: clientY - rect.top,
   });
 
-  document.addEventListener("pointermove", moveDrag);
-  document.addEventListener("pointerup", finishDrag);
-  document.addEventListener("pointercancel", cancelDrag);
   sourceTeam.dropzone.classList.add("dropzone-ready");
-  event.preventDefault();
 }
 
 function moveDrag(event) {
   const drag = pointerDrags.get(event.pointerId);
   if (!drag) return;
 
-  drag.bubble.style.left = `${event.clientX - drag.offsetX}px`;
-  drag.bubble.style.top = `${event.clientY - drag.offsetY}px`;
+  moveBubble(drag, event.clientX, event.clientY);
+  event.preventDefault();
+}
 
-  const target = document.elementFromPoint(event.clientX, event.clientY);
+function finishDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+
+  finishBubbleDrag(drag, event.pointerId, event.clientX, event.clientY);
+  event.preventDefault();
+}
+
+function cancelDrag(event) {
+  const drag = pointerDrags.get(event.pointerId);
+  if (!drag) return;
+  cancelBubbleDrag(drag, event.pointerId);
+}
+
+function moveTouch(event) {
+  const touch = Array.from(event.changedTouches).find(item => pointerDrags.has(item.identifier));
+  if (!touch) return;
+
+  const drag = pointerDrags.get(touch.identifier);
+  moveBubble(drag, touch.clientX, touch.clientY);
+  event.preventDefault();
+}
+
+function finishTouch(event) {
+  const touch = Array.from(event.changedTouches).find(item => pointerDrags.has(item.identifier));
+  if (!touch) return;
+
+  const drag = pointerDrags.get(touch.identifier);
+  finishBubbleDrag(drag, touch.identifier, touch.clientX, touch.clientY);
+  event.preventDefault();
+}
+
+function cancelTouch(event) {
+  const touch = Array.from(event.changedTouches).find(item => pointerDrags.has(item.identifier));
+  if (!touch) return;
+
+  const drag = pointerDrags.get(touch.identifier);
+  cancelBubbleDrag(drag, touch.identifier);
+}
+
+function moveBubble(drag, clientX, clientY) {
+  drag.bubble.style.left = `${clientX - drag.offsetX}px`;
+  drag.bubble.style.top = `${clientY - drag.offsetY}px`;
+
+  const target = document.elementFromPoint(clientX, clientY);
   const targetDropzone = target?.closest(".dropzone");
   document.querySelectorAll(".dropzone.dropzone-target").forEach(dropzone => {
     dropzone.classList.remove("dropzone-target");
@@ -238,46 +305,38 @@ function moveDrag(event) {
   if (targetDropzone === drag.sourceTeam.dropzone) {
     targetDropzone.classList.add("dropzone-target");
   }
-  event.preventDefault();
 }
 
-function finishDrag(event) {
-  const drag = pointerDrags.get(event.pointerId);
-  if (!drag) return;
-
-  const target = document.elementFromPoint(event.clientX, event.clientY);
+function finishBubbleDrag(drag, pointerId, clientX, clientY) {
+  const target = document.elementFromPoint(clientX, clientY);
   const targetDropzone = target?.closest(".dropzone");
   const validDrop =
     drag.dragVersion === gameVersion &&
     targetDropzone === drag.sourceTeam.dropzone;
 
   if (validDrop) {
+    drag.bubble.classList.remove("dragging");
+    drag.bubble.classList.add("new-bubble");
+    drag.bubble.style.pointerEvents = "";
     if (drag.source.closest(".letter-panel")) {
-      drag.bubble.classList.remove("dragging");
-      drag.bubble.classList.add("new-bubble");
-      drag.bubble.style.pointerEvents = "";
       bindBubbleInteractions(drag.bubble);
-      insertBubbleAtPoint(drag.bubble, drag.sourceTeam.dropzone, event.clientX);
-    } else {
-      drag.bubble.classList.remove("dragging");
-      drag.bubble.style.pointerEvents = "";
-      insertBubbleAtPoint(drag.bubble, drag.sourceTeam.dropzone, event.clientX);
     }
+    insertBubbleAtPoint(drag.bubble, drag.sourceTeam.dropzone, clientX);
   } else if (drag.source.closest(".letter-panel")) {
     drag.bubble.remove();
+  } else if (drag.source.closest(".dropzone")) {
+    drag.bubble.remove();
+    announce(`${drag.bubble.textContent} removed from the drop zone.`);
   }
 
-  cleanupDrag(event.pointerId, drag);
-  event.preventDefault();
+  cleanupDrag(pointerId, drag);
 }
 
-function cancelDrag(event) {
-  const drag = pointerDrags.get(event.pointerId);
-  if (!drag) return;
+function cancelBubbleDrag(drag, pointerId) {
   if (drag.source.closest(".letter-panel")) {
     drag.bubble.remove();
   }
-  cleanupDrag(event.pointerId, drag);
+  cleanupDrag(pointerId, drag);
 }
 
 function cleanupDrag(pointerId, drag) {
@@ -292,6 +351,9 @@ function cleanupDrag(pointerId, drag) {
     document.removeEventListener("pointermove", moveDrag);
     document.removeEventListener("pointerup", finishDrag);
     document.removeEventListener("pointercancel", cancelDrag);
+    document.removeEventListener("touchmove", moveTouch);
+    document.removeEventListener("touchend", finishTouch);
+    document.removeEventListener("touchcancel", cancelTouch);
   }
 }
 
