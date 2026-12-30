@@ -290,14 +290,13 @@ header {
   width: 100%;
   padding: 0.25rem;
   border: 0;
-  background: #eef1ff;
+  background: rgba(0, 0, 0, 0.459);
   border-radius: var(--radius);
   cursor: pointer;
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .lucky-box-button:hover {
-  background: #dfe4ff;
   transform: translateY(-2px);
 }
 
@@ -311,7 +310,6 @@ header {
 
 .lucky-box-button:disabled {
   cursor: default;
-  opacity: 0.65;
 }
 
 
